@@ -17,7 +17,7 @@ func main() {
 
 	// Create application with options
 	err := wails.Run(&options.App{
-		Title:  "Zlib GUI v0.3",
+		Title:  "Zlib GUI v0.3.1",
 		Width:  1024,
 		Height: 768,
 		AssetServer: &assetserver.Options{

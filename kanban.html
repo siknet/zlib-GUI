@@ -741,25 +741,29 @@
       <div class="header-titles">
         <h1 id="app-heading">Vibe Coding 任务看板</h1>
         <div class="meta-sub">
-          <span>关联文件:</span>
-          <code>target.txt</code> · <code>issue.txt</code> · <code>progress.txt</code>
+          <span>数据源:</span>
+          <code style="color:var(--accent-vibe); font-weight:600;">kanban.json</code>
+          <span style="color:var(--text-dim); font-size:0.75rem;">(双向同步 · 支持 txt 回退)</span>
           <span id="unsaved-badge" style="display:none; color:var(--accent-target); font-weight:600; margin-left:8px;">● 有未保存修改</span>
         </div>
       </div>
     </div>
 
     <div class="header-actions">
-      <button class="btn btn-save" onclick="openSaveModal()">
-        💾 保存 / 导出文件
+      <button class="btn btn-save" onclick="saveKanbanDirect()" title="快速写出或下载 kanban.json">
+        💾 保存 kanban.json
       </button>
       <button class="btn btn-ai" onclick="openAIPromptModal()">
         ✨ AI 上下文 Prompt
       </button>
       <button class="btn" onclick="document.getElementById('file-input').click()">
-        📂 载入文件
+        📂 载入 (JSON/TXT)
       </button>
-      <input type="file" id="file-input" accept=".txt,.md" multiple onchange="handleFileSelect(event)">
-      <button class="btn" onclick="loadAllFiles(true)">
+      <input type="file" id="file-input" accept=".json,.txt,.md" multiple onchange="handleFileSelect(event)">
+      <button class="btn" onclick="openSaveModal()" title="高级导出与管理">
+        ⚙️ 数据管理
+      </button>
+      <button class="btn" onclick="loadAllFiles(true)" title="强制重新加载本地数据">
         🔄 重新载入
       </button>
     </div>
@@ -802,14 +806,11 @@
         🟢 自动同步: 开启 (3s)
       </button>
       <div class="source-pills">
-        <div class="pill active" id="pill-target">
-          <span class="pill-dot"></span> target.txt
+        <div class="pill active" id="pill-json" style="border-color: rgba(6,182,212,0.4); color:var(--accent-vibe);">
+          <span class="pill-dot" style="background: var(--accent-vibe);"></span> kanban.json
         </div>
-        <div class="pill active" id="pill-issue">
-          <span class="pill-dot"></span> issue.txt
-        </div>
-        <div class="pill active" id="pill-progress">
-          <span class="pill-dot"></span> progress.txt
+        <div class="pill" id="pill-legacy" style="color:var(--text-dim);" title="可自动平滑回退至旧版 target/issue/progress.txt">
+          <span class="pill-dot"></span> legacy txt 兼容
         </div>
       </div>
     </div>
@@ -997,26 +998,26 @@
       </div>
       <div class="modal-body">
         
-        <!-- Section 1: GitHub / 本地配置文件同步 (JSON) -->
-        <div style="background: linear-gradient(135deg, rgba(6, 182, 212, 0.08), rgba(59, 130, 246, 0.04)); border: 1px solid rgba(6, 182, 212, 0.3); border-radius: 10px; padding: 14px 16px;">
+        <!-- Section 1: 项目核心看板记忆 (kanban.json) -->
+        <div style="background: linear-gradient(135deg, rgba(6, 182, 212, 0.12), rgba(16, 185, 129, 0.08)); border: 1px solid rgba(6, 182, 212, 0.4); border-radius: 10px; padding: 14px 16px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
             <div style="font-weight:700; color:var(--accent-vibe); font-size:0.95rem; display:flex; align-items:center; gap:6px;">
-              🔄 GitHub 项目配置文件 (kanban_config.json)
+              ⚡ 核心项目记忆文件 (kanban.json)
             </div>
-            <span style="font-size:0.75rem; color:var(--text-dim);">同目录 Git 仓库版本控制同步</span>
+            <span style="font-size:0.75rem; color:var(--accent-progress); font-weight:600;">供 Antigravity CLI 与看板双向同步</span>
           </div>
           <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px; line-height:1.45;">
-            看板已改为完全依赖本地/远程配置文件。您可以导出 kanban_config.json 覆盖当前文件夹，提交至 GitHub 即可在多端同步：
+            项目所有 issue、target、progress 均已汇总于同级 <code>kanban.json</code>。支持一键保存覆盖本地、复制快照或导入：
           </p>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <button class="btn btn-ai" onclick="exportStateJSON()">
-              ⬇️ 导出 kanban_config.json
+            <button class="btn btn-save" onclick="saveKanbanDirect()">
+              💾 写入/下载 kanban.json
             </button>
             <button class="btn" onclick="copyStateJSON()">
               📋 复制 JSON 数据
             </button>
             <button class="btn" onclick="document.getElementById('import-json-input').click()" style="color:var(--accent-progress); border-color:rgba(16, 185, 129, 0.3);">
-              📤 导入配置文件 (.json)
+              📤 导入 kanban.json
             </button>
             <button class="btn" onclick="openPasteJSONModal()">
               📥 粘贴 JSON 恢复
@@ -1133,7 +1134,8 @@
 
     let autoSyncEnabled = true;
     let autoSyncTimer = null;
-    let lastFileHashes = { target: '', issue: '', progress: '' };
+    let lastFileHashes = { json: '', target: '', issue: '', progress: '' };
+    let currentFileHandle = null;
 
     // 默认回退数据
     const fallbackData = {
@@ -1271,26 +1273,29 @@
     async function loadAllFiles(forceReload = false) {
       let loadedAny = false;
 
-      // 如果不是强制重载模式，优先尝试读取同目录下的 kanban_config.json 配置文件
-      if (!forceReload) {
-        const jsonConfigText = await fetchFileSmart('kanban_config.json');
-        if (jsonConfigText) {
+      // 1. 优先读取同目录下的 kanban.json (或 kanban_config.json)
+      const kanbanJsonNames = ['kanban.json', 'kanban_config.json'];
+      for (const name of kanbanJsonNames) {
+        const jsonText = await fetchFileSmart(name);
+        if (jsonText) {
           try {
-            const parsed = JSON.parse(jsonConfigText);
-            if (parsed.targets && parsed.issues && parsed.progress) {
+            const parsed = JSON.parse(jsonText);
+            if (parsed.targets || parsed.issues || parsed.progress) {
+              lastFileHashes.json = jsonText;
               applyImportedState(parsed);
               projectState.hasUnsavedChanges = false;
               updateUnsavedBadge();
               startAutoSync();
-              showToast('已成功从同目录 kanban_config.json 读取配置');
+              showToast(`已成功从同目录 ${name} 载入看板！`);
               return;
             }
-          } catch(e) {}
+          } catch(e) {
+            console.warn(`JSON parse error for ${name}:`, e);
+          }
         }
       }
 
-      // 强制重新载入或未找到 JSON 配置时：直接对 target.txt, issue.txt, progress.txt 进行读取
-      // 1. target.txt
+      // 2. 平滑回退兼容：读取 target.txt, issue.txt, progress.txt
       const targetText = await fetchFileSmart('target.txt');
       if (targetText) {
         lastFileHashes.target = targetText;
@@ -1301,7 +1306,6 @@
         loadedAny = true;
       }
 
-      // 2. issue.txt
       const issueText = await fetchFileSmart('issue.txt');
       if (issueText) {
         lastFileHashes.issue = issueText;
@@ -1311,7 +1315,6 @@
         loadedAny = true;
       }
 
-      // 3. progress.txt
       const progressText = await fetchFileSmart('progress.txt');
       if (progressText) {
         lastFileHashes.progress = progressText;
@@ -1326,12 +1329,12 @@
       startAutoSync();
 
       if (loadedAny) {
-        showToast('已成功从本地 issue.txt、progress.txt、target.txt 重载并更新看板！');
+        showToast('已从旧版 issue.txt、progress.txt、target.txt 导入，可点击「💾 保存 kanban.json」完成升级！');
       } else {
         if (window.location.protocol === 'file:') {
-          alert('⚠️ 注意：您当前是以文件双击直接打开 (file:// 协议) 的 kanban.html！\n\n浏览器出于安全机制限制，禁止网页自动跨文件 `fetch()` 读取本地 txt。\n\n💡 解决方案：\n1. 在项目根目录使用命令启动本地 Web 服务（例如在命令行运行 npx serve 或 vite 等）；\n2. 或继续使用右上角「📂 载入文件」选择框载入。');
+          alert('⚠️ 提示：您当前以本地文件 (file:// 协议) 双击直接打开 kanban.html。\n\n因现代浏览器安全沙箱限制，直接 fetch() 读取本地文件可能受限。\n\n💡 最佳使用建议：\n1. 点击右上角「📂 载入 (JSON/TXT)」直接选中 kanban.json 即可即时浏览；\n2. 或在项目目录运行 `npx serve` / `python -m http.server 8000` 即可开启全自动实时热重载！');
         } else {
-          showToast('⚠️ 未能在同目录下找到有效 target.txt / issue.txt / progress.txt');
+          showToast('⚠️ 未能在同目录下找到有效 kanban.json 或旧版 txt 文件');
         }
       }
     }
@@ -1379,7 +1382,7 @@
         tagClass: 'tag-target',
         title: title,
         desc: desc || title,
-        file: 'target.txt (新增)',
+        file: 'kanban.json (target)',
         group: group
       });
 
@@ -1416,7 +1419,7 @@
         tagClass: tagClass,
         title: title,
         desc: desc || title,
-        file: 'issue.txt (新增)',
+        file: 'kanban.json (issue)',
         group: '待解决问题清单'
       });
 
@@ -1449,7 +1452,7 @@
         tagClass: 'tag-progress',
         title: title,
         desc: desc || title,
-        file: 'progress.txt (新增)',
+        file: 'kanban.json (progress)',
         group: '已完成核心模块与里程碑'
       });
 
@@ -1486,7 +1489,7 @@
         tagClass: 'tag-progress',
         title: target.title,
         desc: target.desc,
-        file: 'progress.txt (由目标流转)',
+        file: 'kanban.json (由目标流转)',
         group: '已完成核心模块与里程碑'
       });
 
@@ -1509,7 +1512,7 @@
         tagClass: 'tag-target',
         title: item.title,
         desc: item.desc,
-        file: 'target.txt (重新打回)',
+        file: 'kanban.json (重新打回)',
         group: item.group || '阶段 2：构建单机正式原型'
       });
 
@@ -1550,6 +1553,19 @@
       reader.onload = function(e) {
         const text = e.target.result;
         const name = file.name.toLowerCase();
+
+        if (name.endsWith('.json')) {
+          try {
+            const parsed = JSON.parse(text);
+            applyImportedState(parsed);
+            lastFileHashes.json = text;
+            showToast(`已成功载入 ${file.name}`);
+            return;
+          } catch(err) {
+            alert('JSON 解析失败，请确认文件格式有效');
+            return;
+          }
+        }
 
         if (name.includes('target')) {
           const parsed = parseVibeTxt(text, 'target.txt', 'tag-target');
@@ -1724,6 +1740,22 @@
       if (!autoSyncEnabled || projectState.hasUnsavedChanges) return;
 
       try {
+        // 1. 优先监听 kanban.json
+        const jsonText = await fetchFileSmart('kanban.json');
+        if (jsonText) {
+          if (jsonText !== lastFileHashes.json) {
+            lastFileHashes.json = jsonText;
+            try {
+              const parsed = JSON.parse(jsonText);
+              applyImportedState(parsed);
+              showToast('⚡ 检测到 kanban.json 变更，已自动热重载！');
+              return;
+            } catch(e) {}
+          }
+          return; // 已有 kanban.json 且未发生变化，无需再读 txt
+        }
+
+        // 2. 回退监听旧版 txt 文件
         let changed = false;
         const [targetText, issueText, progressText] = await Promise.all([
           fetchFileSmart('target.txt'),
@@ -1948,45 +1980,70 @@
       openModal('save-modal');
     }
 
-    // 本地配置文件导出与同步
-    function exportStateJSON() {
-      const snapshot = {
+    // 构建统一的 kanban.json 数据快照
+    function buildKanbanSnapshot() {
+      return {
         app: 'VibeFlowDashboard',
-        version: '1.0',
-        exportedAt: new Date().toISOString(),
+        version: '2.0',
+        updatedAt: new Date().toISOString(),
         taskName: projectState.taskName,
         taskPurpose: projectState.taskPurpose,
         targets: projectState.targets,
         issues: projectState.issues,
-        resolvedIssues: projectState.resolvedIssues,
+        resolvedIssues: projectState.resolvedIssues || [],
         progress: projectState.progress,
-        notes: projectState.notes || [],
-        hasUnsavedChanges: false
+        notes: projectState.notes || []
       };
+    }
 
-      const filename = `kanban_config.json`;
+    // 直接保存 kanban.json (优先使用 File System Access API 写入，若不支持则触发下载)
+    async function saveKanbanDirect() {
+      const snapshot = buildKanbanSnapshot();
+      const content = JSON.stringify(snapshot, null, 2);
 
-      downloadFile(filename, JSON.stringify(snapshot, null, 2));
-      showToast(`已导出配置文件: ${filename} (覆盖项目同名文件即可提交 Git)`);
+      // 如果浏览器支持原生文件句柄写入
+      if (window.showSaveFilePicker) {
+        try {
+          if (!currentFileHandle) {
+            currentFileHandle = await window.showSaveFilePicker({
+              suggestedName: 'kanban.json',
+              types: [{
+                description: 'Kanban JSON',
+                accept: { 'application/json': ['.json'] }
+              }]
+            });
+          }
+          const writable = await currentFileHandle.createWritable();
+          await writable.write(content);
+          await writable.close();
+          lastFileHashes.json = content;
+          projectState.hasUnsavedChanges = false;
+          saveToCache();
+          showToast('✅ 已成功直接保存至 kanban.json！');
+          return;
+        } catch(err) {
+          if (err.name === 'AbortError') return;
+          console.warn('showSaveFilePicker fallback:', err);
+        }
+      }
+
+      // 降级使用下载方式导出覆盖
+      downloadFile('kanban.json', content);
+      lastFileHashes.json = content;
+      projectState.hasUnsavedChanges = false;
+      saveToCache();
+      showToast('已导出 kanban.json (放入项目根目录即可)');
+    }
+
+    // 本地配置文件导出与同步
+    function exportStateJSON() {
+      saveKanbanDirect();
     }
 
     function copyStateJSON() {
-      const snapshot = {
-        app: 'VibeFlowDashboard',
-        version: '1.0',
-        exportedAt: new Date().toISOString(),
-        taskName: projectState.taskName,
-        taskPurpose: projectState.taskPurpose,
-        targets: projectState.targets,
-        issues: projectState.issues,
-        resolvedIssues: projectState.resolvedIssues,
-        progress: projectState.progress,
-        notes: projectState.notes || [],
-        hasUnsavedChanges: projectState.hasUnsavedChanges
-      };
-
+      const snapshot = buildKanbanSnapshot();
       navigator.clipboard.writeText(JSON.stringify(snapshot, null, 2)).then(() => {
-        showToast('已复制完整 JSON 快照到剪贴板！');
+        showToast('已复制完整 kanban.json 到剪贴板！');
       });
     }
 

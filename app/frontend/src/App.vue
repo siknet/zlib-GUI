@@ -62,7 +62,7 @@ import {
 } from '../wailsjs/go/main/App'
 import { EventsOn, BrowserOpenURL, WindowSetTitle } from '../wailsjs/runtime/runtime'
 
-const APP_VERSION = 'v0.3'
+const APP_VERSION = 'v0.3.1'
 const GITHUB_REPO_URL = 'https://github.com/siknet/zlib-GUI'
 
 const openExternalURL = (url: string) => {
@@ -402,9 +402,10 @@ const handleOpenFolder = async (filePath: string) => {
 // 一键发送到 Kindle
 const handleSendToKindle = async (filePath: string, taskKey?: string) => {
   if (!kindleTo.value.trim()) {
-    showSettingsModal.value = true
-    settingsTab.value = 'kindle'
     alert('请先在偏好设置中配置 Kindle 接收邮箱与发件 SMTP 信息')
+    showDownloadsDrawer.value = false
+    settingsTab.value = 'kindle'
+    showSettingsModal.value = true
     return
   }
   const key = taskKey || filePath
