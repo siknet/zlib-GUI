@@ -1,0 +1,26 @@
+# 问题与缺陷清单 (issue.txt)
+
+- [x] [RESOLVED] [HIGH] 本地未安装 Wails CLI :: 成功安装 Wails CLI v2.5.0 并将其添加到用户环境 PATH
+- [x] [RESOLVED] [MID] app 构建时 go.mod 版本格式限制 :: Wails 内部构建解析器校验要求为 1.23 格式，已调整 app/go.mod 版本声明并平滑编译
+- [x] [RESOLVED] [MID] 根目录 go.mod 声明 1.25.0 导致 wails dev 解析报错 :: 将根目录 go.mod 改为 go 1.23 并更新 tidy 保持与 Wails CLI 正则解析一致
+- [x] [RESOLVED] [HIGH] 旧版 Wails CLI (v2.5.0) 正则不兼容本地 Go 1.25.6 :: 将 Wails CLI 及项目依赖平滑升级至 v2.10.2，彻底解除版本校验报错并验证构建通过
+- [x] [RESOLVED] [HIGH] 登录出现 Post "https://z-lib.sk/rpc.php": EOF 缺陷 :: 排查发现 z-lib.sk 节点目前返回 517 DiamWall 拦截，原版 CLI 依靠 resolveEAPIDomain 和 ZLIB_DOMAIN 选用可用镜像；已升级自动域纠偏至 https://z-lib.gd (200 OK)
+- [x] [RESOLVED] [MID] 初次启动与凭据联动同步 :: 严格检查 ~/.config/zlib/session.json 与 .env，未找到凭据自动弹出引导窗口；接入 zlib doctor --eapi 状态回显及代理设置连通性测试
+- [x] [RESOLVED] [HIGH] EAPI 模式下下载书籍出错排查 :: 排查发现 EAPI 模式下的 FetchBook 要求 id:hash 复合格式引用，此前仅传递了纯数值 ID 导致反查失败；同时下载保存路径未自动递归创建；已修复 GetBookDetails/DownloadBook 入参逻辑并自动保证保存目录存在
+- [x] [RESOLVED] [MID] 默认下载路径改为程序同级 books 目录 :: defaultDownloadsDir 已设置为当前 exe 或执行工作区同级 ./books
+- [x] [RESOLVED] [MID] 下载额度即时更新 :: 下载完成触发 profile_updated 事件自动调用 GetProfile() 刷新剩余额度
+- [x] [RESOLVED] [MID] 用户名展示语义化 :: 读取 ~/.config/zlib/config.json 记忆的真实登录邮箱并规范格式展示为“用户名: xxx”
+- [x] [FEATURE/UI] 下载任务控制与文件操作 :: 下载中支持取消任务；下载完成后提供“打开文件”、“打开所在文件夹”、“一键投递Kindle”
+- [x] [FEATURE/UI] 分页增强 :: 新增智能显隐的首页/尾页按钮及页码输入直达跳转
+- [x] [FEATURE/KINDLE] Kindle 投递设置与一键投递 :: 偏好设置中增加 Kindle 接收邮箱、发件邮箱、SMTP 及授权码配置，支持下载完成后直投 Kindle
+- [x] [RESOLVED] [MID] 偏好设置当前登录账号用户名显示 :: 之前读取空配置 fallback 至“Cookie 认证”；现已在 EAPI 模式下直通 /eapi/user/profile 提取真实邮箱及用户名并在 AppState 中持久化，精准展示“用户名: siknet@qq.com”
+- [x] [RESOLVED] [HIGH] 下载报错 HTTP 522 缺陷 :: 原因为节点返回的 dl-alps-*.gcdn.ac 被 Cloudflare 拦截导致 522 且未列入重试；现已在 isRetryableStatus 中扩充 520/521/522/524，并在触发 522 时自动平滑回退故障转移至可用的 dln1.ncdn.ec 镜像直链，顺利完成下载
+- [x] [RESOLVED] [HIGH] 连接 zlib.bz 下载得到名为 file 的无扩展名 JSON 报错文件 :: 深度分析发现该文件内容为 EAPI 的每日配额拦截提示 ("daily limit 10 downloads is already reached")；此前代码仅判断了 success==1 未校验 file.allowDownload 与 disallowDownloadMessage，导致将拦截 JSON 当成二进制写入文件；已修复并在 resolveEAPIFileURL 中前置校验拦截并解析出清晰的错误提示 ("今日下载额度已用尽或下载被限制: ...")，且解除 cross-domain 阻断限制
+- [x] [RESOLVED] [MID] 下载实时速度获取失败/为空修复 :: 优化平滑速度采样逻辑，速度值在首次缓冲及续传时持续计算，彻底解决显示空数据的问题
+- [x] [RESOLVED] [MID] Windows 11 点击“打开所在文件夹”无响应 :: 原 direct exec explorer 在非 PATH 补全环境静默失败，已改用 cmd /c start "" explorer /select,<filepath>，原生调起 Win11 资源管理器并高亮选中文件
+- [x] [RESOLVED] [UI] 下载完成“投递到 Kindle”按钮移至最左侧 :: 避免与常规打开文件/文件夹按钮混淆，操作更清晰防误触
+- [x] [RESOLVED] [UI] 服务器节点弹窗文案与按钮层级调整 :: 标题调整为“服务器节点”，默认执行并高亮“常规首页检测”（排第一），深度检测排第二，设置代理排第三；底部新增第一行状态颜色提示词并保留后两行提示
+- [x] [RESOLVED] [MID] 下载记录本地持久化与一键清空 :: 将 downloadTasks 接入 localStorage 双向同步并监听 deep watch，重启客户端历史记录依然保留（未完成中断任务平滑恢复为取消状态）；下载抽屉顶部新增“清空记录”按钮，支持一键清空已完成/失败任务
+- [x] [RESOLVED] [MID] 额度用尽拦截友好 Warning 弹窗与展示 :: 拦截每日配额已用尽错误，前端统一在中央弹出磨砂 Warning 提示框（“出错，下载被拦截: 今日下载额度已用尽或下载被限制，请等待次日计数器重置即可继续下载新书。”），支持 3 秒自动倒计时消失或点击“我知道了”关闭；下载卡片底部统一简明显示红色“下载错误，额度用尽”
+- [x] [RESOLVED] [UI/I18N] 感叹标语大小写与主界面展示、当前服务器金黄色样式及全界面英文国际化 :: 1. 两行感叹规范化为 Freedom is not free 与 Library must be liberated. 并居中放大展示于主界面空状态与关于页；2. 顶部“当前主服务器”统一修改为“当前服务器：url”，url 采用金黄色高亮显示；3. 全面审查并完成全界面英文国际化（首页格式过滤、全部语言、下载按钮、今日剩余额度、分页按钮、设置页常规/账号/Kindle/语言、关于页底层核心前缀后缀等无死角覆盖翻译）
+

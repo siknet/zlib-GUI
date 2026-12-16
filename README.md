@@ -1,437 +1,149 @@
-<div align="center">
+# Z-lib GUI 桌面客户端 (v0.3)
 
-<img src="docs/logo.svg" alt="zlib" width="160"/>
+<p align="center">
+  <img src="./LOGO.png" alt="Z-lib GUI Logo" width="120" />
+</p>
 
-# zlib
+<p align="center">
+  <img src="./Z-lib GUI.png" alt="Z-lib GUI Title" height="40" />
+</p>
 
-A CLI for Z-Library.
+<p align="center">
+  <strong>Freedom is not free, Library must be liberated.</strong>
+</p>
 
-![Go version](https://img.shields.io/badge/go-1.25%2B-blue)
-[![CI](https://img.shields.io/github/actions/workflow/status/heartleo/zlib/release.yml)](https://github.com/heartleo/zlib/actions)
-[![Release](https://img.shields.io/github/v/release/heartleo/zlib)](https://github.com/heartleo/zlib/releases)
-[![Downloads](https://img.shields.io/github/downloads/heartleo/zlib/total)](https://github.com/heartleo/zlib/releases)
-![License](https://img.shields.io/badge/license-MIT-green)
+<p align="center">
+  基于 <strong>Wails v2 + Vue 3 + TypeScript + Tailwind CSS</strong> 构建的高颜值、轻量级原生 Z-Library 桌面客户端。<br/>
+  底层核心网络检索与 EAPI 解析基于开源 <a href="https://github.com/heartleo/zlib"><strong>heartleo/zlib</strong></a> Go 模块。
+</p>
 
-<a href="https://trendshift.io/repositories/135168?utm_source=trendshift-badge&utm_medium=badge&utm_campaign=badge-trendshift-135168" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/135168/daily?language=Go" alt="heartleo%2Fzlib | Trendshift" width="250" height="55"/></a>
+<p align="center">
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT" /></a>
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg" alt="Platform" />
+  <img src="https://img.shields.io/badge/release-v0.3-emerald.svg" alt="Release v0.3" />
+</p>
 
-English | [中文](README.zh.md)
+---
 
-</div>
+## 🌟 特性一览 (Features)
 
-![search demo](docs/demo-search.gif)
+- 🚀 **超轻量原生体验**：编译后独立 EXE 仅约 10MB，内存占用极低，冷启动秒开。
+- 🎨 **极简现代磨砂 UI**：精致卡片流/列表流排版，支持深色/浅色自适应磨砂玻璃（Glassmorphism）视觉设计。
+- 🌐 **智能服务器节点探测**：
+  - 支持 **常规首页检测** 与 **深度 EAPI 检测**（`zlib doctor --eapi` 同等能力）。
+  - 直观区分节点健康状态（🟢 `healthy`/`challenged` 可用，🔴 `blocked`/`error` 不可用）并展示网络延迟。
+  - 支持金黄色高亮展示当前生效服务器，随时切换低延迟节点。
+- 🛡️ **全面网络代理支持**：支持配置 HTTP / HTTPS / SOCKS5 代理服务器（IP、端口、鉴权用户名与密码），内置 Google 204 真连接连通性测速。
+- 📖 **文献检索与多重过滤**：
+  - 关键词极速检索与自动分页，支持首页/尾页智能跳转与输入页码精准直达。
+  - 多格式自由过滤（EPUB、PDF、MOBI、AZW3、TXT 等）与全语言筛选。
+- 📥 **智能后台下载与额度管理**：
+  - 实时显示下载速度（KB/s、MB/s）与动态进度条，支持任务随时取消。
+  - 下载完成后支持：**一键投递 Kindle**、**打开文件**、**在系统资源管理器中高亮定位所在文件夹**。
+  - 任务记录本地持久化保存，重启应用不丢失，支持一键清空记录。
+  - 每日额度即时同步，额度用尽时弹出友好的 Warning 拦截提示，避免死锁或误下无效数据。
+- 📮 **官方魔法邮箱一键免翻注册指引**：在登录与设置界面内置官方注册邮箱（`blackbox@z-library.so` / `blackbox@zlib.se`）一键复制卡片，发送空白邮件即可自动创建新账户。
+- 🌍 **无死角双语国际化 (i18n)**：全界面支持 **简体中文** 与 **English** 实时切换，支持社区进一步扩充语言包。
 
-## Features
+---
 
-🔍 **Interactive search** — browse results with `↑/↓`, switch pages with `←/→`  
-📥 **Book download** — by book ID, from search results, with live progress  
-📚 **Download history** — paginated history browser with download support  
-📖 **Send to Kindle** — deliver files to your Kindle address  
-🕒 **Usage profile** — view daily download quota  
-🎨 **Themes** — auto, mocha, latte, dracula, tokyo, nord, gruvbox  
-🌐 **Proxy & custom domain** support for restricted networks  
+## 📸 运行环境与使用流程 (Getting Started)
 
-## Install
+### 1. 下载即用 (绿色免安装)
+1. 从 Releases 中下载最新版压缩包解压（或直接进入 `release/v0.3/` 目录）。
+2. 双击运行 `zlib-gui.exe`。
+3. 默认下载的书籍保存在程序同级目录的 `books/` 文件夹下。
 
-**Homebrew** (macOS / Linux):
+### 2. 首次启动与网络配置
+1. **网络测速与节点优选**：
+   - 首次启动若未登录，可先点击界面顶部的 **当前服务器：xxx** 进入“服务器节点”测试界面。
+   - 点击“常规首页检测”或“深度检测”，系统会自动并发探测官方各可用镜像。
+   - 状态为绿色的节点均可使用，建议挑选延时最低的节点点击切换。
+2. **代理服务器配置**：
+   - 若您处于特殊网络环境或直连节点较少，点击“设置代理服务器”。
+   - 支持填写本地代理工具（如 Clash / V2Ray / Sing-box）的 Socks5 或 HTTP 本地监听端口（如 `127.0.0.1:7890`）。
+   - 点击“测试代理”，确认返回真连接延迟后点击“保存代理配置”。
 
-```bash
-brew install heartleo/tap/zlib
+### 3. 账号登录 / 免翻注册
+1. **已有账号**：
+   - 点击右上角“登录”按钮，支持 **账号密码** 登录或直接导入 **Cookie 凭证**。
+2. **没有账号？**：
+   - 点击登录框底部的 **【注册账号方法】**。
+   - 用您的个人邮箱（Gmail、Outlook、Proton 等）向官方魔法邮箱 `blackbox@z-library.so` 或 `blackbox@zlib.se` 发送一封邮件（内容任意或空白）。
+   - 数分钟内将收到包含初始登录凭据和个人专属访问域名的官方邮件，回到客户端登录即可。
+
+### 4. 搜索与下载
+- 在顶部搜索栏输入书名、作者或 ISBN，按回车或点击放大镜搜索。
+- 支持按图书文件格式（EPUB、PDF 等）或书籍语言进行即时过滤。
+- 点击卡片右下角的“下载”按钮，可在右上角的下载抽屉中查看实时下载速度与进度。
+
+---
+
+## 🏗️ 项目架构 (Architecture)
+
+本项目采用桌面端原生现代化分层架构：
+
+```
+zlib-GUI/
+├── app/                      # Wails 桌面客户端工程
+│   ├── frontend/             # 前端工程 (Vue 3 + Vite + TypeScript + Tailwind CSS)
+│   │   ├── src/
+│   │   │   ├── locales/      # 响应式 i18n 多语言架构 (zh-CN.ts, en-US.ts, i18n.ts)
+│   │   │   ├── assets/       # 精修裁切 Logo、吉祥物与副标图标资源
+│   │   │   └── App.vue       # 主界面、书籍流、卡片、模态框与交互逻辑
+│   │   ├── package.json
+│   │   └── vite.config.ts
+│   ├── app.go                # Wails 后端接口粘合层 (API 封装与双向事件调度)
+│   ├── main.go               # 客户端主入口 (窗口尺寸、主题与系统初始化)
+│   └── wails.json            # Wails 构建工程配置
+├── release/                  # 打包输出发行版目录 (绿色单文件 exe 与相关资源)
+├── client.go / eapi*.go ...  # 底层 Z-Library 网络通信与协议封装引擎
+├── go.mod / go.sum           # Go 依赖清单
+├── LICENSE                   # 开源许可协议 (MIT)
+└── README.md                 # 项目详细说明文档
 ```
 
-**winget** (Windows):
+---
 
-```powershell
-winget install heartleo.zlib
-```
+## 🛠️ 源码构建指南 (Build from Source)
 
-**curl** (macOS / Linux):
+如果您希望自行从源代码编译构建：
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/heartleo/zlib/main/install.sh | sh
-```
-
-**Go install** (requires Go 1.25+):
-
-```bash
-go install github.com/heartleo/zlib/cmd/zlib@latest
-```
-
-**Build from source:**
-
-```bash
-git clone https://github.com/heartleo/zlib
-cd zlib
-go build -o zlib ./cmd/zlib
-```
-
-### Claude Code plugin
-
-zlib ships a [Claude Code](https://claude.com/claude-code) plugin, so Claude can search and download books for you.
-
-```
-/plugin marketplace add heartleo/zlib
-/plugin install zlib@zlib-plugin-cc
-```
-
-`/zlib "the pragmatic programmer"` to search and download.
-`/zlib:kindle` sends a book to your Kindle.
-
-### Codex plugin
-
-zlib also ships a skills-only plugin for Codex:
-
-```bash
-codex plugin marketplace add heartleo/zlib
-codex plugin add zlib@zlib
-```
-
-Ask Codex to search or download a book with zlib. Use the bundled Kindle skill
-when you want to send a local book file to your Kindle.
-
-## Quick Start
-
-> **Set `ZLIB_DOMAIN` first.** Z-Library mirrors change often and most of them
-> are behind DiamWall, so there is no default that stays correct. Every command
-> resolves its mirror from `ZLIB_DOMAIN` before anything else, and a wrong or
-> stale value is the single most common cause of a login that succeeds and a
-> next command that fails.
-
-Most current Z-Library web domains put automated requests behind DiamWall, so
-the recommended setup uses EAPI. Probe the candidates first, then set
-`ZLIB_DOMAIN` to one reported as `healthy` or `challenged`:
-
-```bash
-zlib doctor --eapi
-export ZLIB_DOMAIN=https://z-lib.gd     # pick one doctor reported usable
-zlib login --eapi
-zlib search "dune"
-```
-
-A successful login records that domain as `ZLIB_DOMAIN` in
-`~/.config/zlib/.env`, so the setting survives a new shell and you do not have
-to remember it. Other keys in that file are left untouched. Two things still
-outrank it, and a stale value in either shadows what the login wrote: a real
-environment variable, and a `.env` in the working directory.
-
-`challenged` means the domain answered with Z-Library's own JS
-proof-of-work page. That domain is usable: the client solves the challenge
-automatically, so pick it as readily as a `healthy` one. Only
-`diamwall_blocked`, `http_error`, `redirect_loop` and `network_error` are
-unusable.
-
-EAPI login checks the selected domain again before asking for account
-credentials. If no candidate is usable, see
-[Troubleshooting DiamWall](#troubleshooting-diamwall-issue-16).
-
-## Commands
-
-### login
-
-![login demo](docs/demo-login.gif)
-
-```bash
-zlib login
-zlib login --email you@example.com --password secret
-zlib login --cookies ~/Downloads/cookies.txt --domain https://z-lib.gd
-zlib login --eapi --domain https://z-lib.gd
-# or set ZLIB_DOMAIN=https://z-lib.gd, then:
-zlib login --eapi
-```
-
-Saves session to `~/.config/zlib/session.json`, and records the domain it used
-as `ZLIB_DOMAIN` in `~/.config/zlib/.env` so later commands reach the same
-mirror without you setting anything.
-The interactive login remembers and prefills the last successful email address,
-but never stores the password. `--cookies` imports a user-supplied
-Netscape/Mozilla-format cookie file; only unexpired root cookies matching
-`--domain` are saved to the session. Cookie files contain reusable credentials,
-so keep the exported file private.
-
-If you omit `--domain`, both HTML and EAPI login read `ZLIB_DOMAIN`. When neither
-is set, the command prints the required setting and exits. EAPI login also checks
-the selected domain before asking for account credentials. If the check fails,
-it tells you to choose another domain. Cookie imports follow the same rule.
-
-`--eapi` selects the unofficial mobile app API and saves that choice in the
-session. Search, profile, history, book details, downloads, and Kindle delivery
-then use the EAPI path where needed. Book references use `id:hash`, for example
-`zlib download 115066162:e9f13b --send-to-kindle`. See
-[EAPI mode](docs/eapi.md) for the endpoint list and stability notes.
-
-If `/eapi/user/login` refuses to issue credentials, `--eapi` login falls back to
-the HTML login form and continues in EAPI mode. The EAPI authenticates on
-nothing but `remix_userid`/`remix_userkey`, and the HTML form hands out the same
-pair, so the fallback session is not degraded. See
-[EAPI login says `Authorization failed`](#eapi-login-says-authorization-failed).
-
-### logout
-
-```bash
-zlib logout
-```
-
-### search
-
-![search demo static](docs/demo-search-static.gif)
-
-Without arguments, opens an interactive picker:
-
-- type a query and confirm
-- browse results with `↑/↓`
-- switch pages with `←/→`
-- press `Enter` to download
-
-```bash
-zlib search # interactive mode
-zlib search "dune" --page 2 # static table
-zlib search "dune" --json   # machine-readable output for scripts and plugins
-```
-
-Filter by file format with `--ext` (or its alias `--format`), repeatable.
-
-```bash
-zlib search "python crash course" --ext epub --ext pdf
-```
-
-Use `--full-title` to disable title truncation
-
-```bash
-zlib search "civilized to death" --full-title
-```
-
-### download
-
-```bash
-zlib download Gz31nyAV5E
-zlib download Gz31nyAV5E --dir ./books --send-to-kindle
-zlib download Gz31nyAV5E --dir "~/Downloads"
-```
-
-`--dir` expands a leading `~` itself, so it works whether or not the shell expanded it.
-
-To stop repeating the same folder, set `ZLIB_DOWNLOAD_DIR` once and drop the flag. `download`, `search` and `history` all fall back to it, and an explicit `--dir` still wins for that one run:
-
-```bash
-echo 'ZLIB_DOWNLOAD_DIR=~/Downloads' >> ~/.config/zlib/.env
-zlib download Gz31nyAV5E              # saves to ~/Downloads
-zlib download Gz31nyAV5E --dir .      # this one lands here instead
-```
-
-Neither the flag nor the variable creates the directory — make it first if it does not exist.
-
-Press `Ctrl+C` to cancel.
-Incomplete files are removed automatically.
-
-### history
-
-![history demo](docs/demo-history.gif)
-
-Without flags, opens an interactive history browser:
-
-- browse with `↑/↓`, switch pages with `←/→`
-- press `Enter` to re-download
-
-```bash
-zlib history
-zlib history --download Gz31nyAV5E --dir ./books
-zlib history --format epub
-zlib history --json   # machine-readable, always non-interactive
-```
-
-### profile
-
-![profile demo](docs/demo-profile.gif)
-
-```bash
-zlib profile
-zlib profile --json
-```
-
-### doctor
-
-Checks all known domains without logging in or changing the active domain.
-`--proxy` overrides `ZLIB_PROXY` for this check only.
-
-```bash
-zlib doctor
-zlib doctor --eapi
-zlib doctor --proxy http://127.0.0.1:7890
-zlib doctor --proxy socks5://127.0.0.1:9050 --json
-```
-
-`--eapi` checks `/eapi/info/domains` instead of the home page. A domain may block
-the website while leaving EAPI reachable, so the two checks can disagree.
-
-### Troubleshooting DiamWall (issue #16)
-
-In [issue #16](https://github.com/heartleo/zlib/issues/16), the mirror serves a
-DiamWall challenge where the CLI expects Z-Library HTML or JSON. You may see an
-HTTP `307` redirect loop, HTTP `517`, or `Access Denied | DiamWall`. Older CLI
-versions may instead fail with `searchResultBox not found`, `dstats-info not
-found`, or `invalid character '<'` while decoding login JSON.
-
-1. Check both website and EAPI connectivity:
-
+### 环境前置要求
+1. **Go**: `>= 1.23`（推荐 Go 1.23+ 或 Go 1.25+）
+2. **Node.js**: `>= 18.0.0` 及 npm
+3. **Wails CLI**: `v2.10.2+`
    ```bash
-   zlib doctor --json
-   zlib doctor --eapi --json
+   go install github.com/wailsapp/wails/v2/cmd/wails@latest
    ```
 
-2. Set `ZLIB_DOMAIN` to a domain reported as `healthy` or `challenged`, then log
-   in with EAPI:
-
-   ```bash
-   export ZLIB_DOMAIN=https://z-lib.gd
-   zlib login --eapi
-   zlib search "golang"
-   ```
-
-3. If your network requires a proxy, run the check through that proxy before
-   setting it for other commands:
-
-   ```bash
-   zlib doctor --eapi --proxy http://127.0.0.1:7890
-   export ZLIB_PROXY=http://127.0.0.1:7890
-   ```
-
-`challenged` means the domain served Z-Library's own JS proof-of-work page; the
-client clears it automatically, so the domain is usable. `diamwall_blocked` means
-DiamWall intercepted the request. `redirect_loop` means the redirects never
-reached content. `http_error` covers responses such as `403`; `network_error`
-covers DNS, TLS, timeout, reset, and EOF failures. Changing the User-Agent or
-importing login cookies does not solve a DiamWall JS/TLS challenge. Use a
-`healthy` or `challenged` EAPI domain, or a different network route.
-
-### EAPI login says `Authorization failed`
-
-```text
-Error: login failed: zlibrary: login failed: Authorization failed
-```
-
-Z-Library gates `/eapi/user/login` separately from the rest of the EAPI. An
-account it refuses this way still drives `/eapi/user/profile`,
-`/eapi/book/search` and `/eapi/user/book/downloaded` normally. The message is
-also not a wrong password: a wrong one comes back `Incorrect email or password`
-instead.
-
-The CLI handles this on its own by logging in through the HTML form and
-continuing in EAPI mode, so on a current build the login simply succeeds. If you
-see the message, you are on a build older than that fallback — upgrade, or
-import a browser cookie file instead:
-
+### 本地开发与调试
 ```bash
-zlib login --cookies ~/Downloads/cookies.txt --domain https://z-lib.gd
+# 进入 app 目录
+cd app
+
+# 启动 Wails 本地热重载开发服务器
+wails dev
 ```
 
-`Incorrect email or password` really is a credential failure. Note that a
-password containing shell metacharacters can be mangled by `--password`; omit
-the flag and let the prompt take it.
-
-### Commands fail after a successful login
-
-```text
-Error: zlibrary: blocked by anti-bot protection (HTTP 517) at https://z-lib.sk/...
-Error: zlibrary: unexpected HTTP status 503 at https://z-lib.gd/users/downloads
-```
-
-A `ZLIB_DOMAIN` left over from an earlier setup overrides the domain the login
-just saved, so `zlib login --domain https://z-lib.gd` can succeed and the very
-next command still target the old mirror. Check the effective value before
-suspecting anything else — `.env` files in the working directory and in
-`~/.config/zlib/` both feed it:
-
+### 生产环境打包
 ```bash
-echo "$ZLIB_DOMAIN"
-grep -r ZLIB_DOMAIN .env ~/.config/zlib/.env 2>/dev/null
+cd app
+wails build -clean
 ```
+编译产物将生成在 `app/build/bin/zlib-gui.exe`。
 
-Point it at a domain `zlib doctor --eapi` reports as `healthy` or `challenged`,
-or remove it entirely to fall back to the domain saved in the session.
+---
 
-A bare `503` from a `healthy` or `challenged` domain means the build predates
-the challenge fix and is treating Z-Library's own proof-of-work page as an
-error. Upgrade.
+## 📄 鸣谢与开源许可证 (Credits & License)
 
-### Recommended access domains
+### 核心代码与协议来源
+- **核心协议与底层实现**：本项目底层核心文献索引与 EAPI 请求协议基于开源项目 [**heartleo/zlib**](https://github.com/heartleo/zlib) Go 模块（遵循 **MIT License**）。在此向原作者 `heartleo` 的卓越贡献致以诚挚敬意！
+- **项目许可**：本项目基于 **MIT License** 开源，详情请参阅项目中的 [LICENSE](./LICENSE) 文件。
+- **免责声明**：本项目仅供计算机技术研究、文献检索辅助与个人学术交流使用。本程序不保存、不上传任何电子书数据，请自觉遵守当地相关法律法规。
 
-Measured 2026-09-04 by probing `/eapi/user/login` on each host. The list is
-maintained from measurement rather than from Z-Library's own
-`/eapi/info/domains`, which advertises hosts that are DiamWall-fronted and
-omits several that work.
+---
 
-| Allowed domain | EAPI (measured 2026-09-04) |
-| -------------- | -------------------------- |
-| `z-lib.gd`     | works (EAPI default)       |
-| `z-lib.gl`     | works                      |
-| `z-library.ec` | works (EAPI only; the HTML site is Cloudflare-blocked) |
-| `zlib.bz`      | works                      |
-| `article.sk`   | works                      |
-| `articles.sk`  | works                      |
-| `zliba.ru`     | redirects to `zlib.bz`; `login --eapi` follows it |
-| `1lib.sk`      | DiamWall-blocked           |
-| `z-lib.fm`     | DiamWall-blocked           |
-| `z-lib.sk`     | DiamWall-blocked           |
+## ⚠️ 防骗警示 (Safety Warning)
 
-`z-library.gs` was removed: its TLS handshake fails. Run `zlib doctor --eapi`
-for the current picture rather than trusting this table, which ages.
-
-### kindle
-
-![kindle demo](docs/demo-kindle.gif)
-
-Configure Kindle delivery settings:
-
-- recipient Kindle address
-- sender address
-- SMTP host and port
-
-SMTP password is never stored on disk — set `ZLIB_SMTP_PWD` instead.
-
-```bash
-zlib kindle                  # configure
-zlib kindle send             # pick a file interactively
-zlib kindle send ./dune.epub # send a local file
-```
-
-Supported formats: `EPUB` `PDF` `MOBI` `TXT` `DOC` `DOCX` `RTF` `HTML`
-
-### theme
-
-```bash
-zlib theme           # show current
-zlib theme auto      # follow terminal background
-zlib theme nord      # set globally
-```
-
-Available: `auto` · `mocha` · `latte` · `dracula` · `tokyo` · `nord` · `gruvbox`
-
-## Configuration
-
-Keep secrets like `ZLIB_SMTP_PWD` out of your shell history — put them in an `.env` file instead of exporting them inline. zlib reads env vars with this precedence: **real environment > working-directory `.env` > `~/.config/zlib/.env`**. The global file is the recommended home for machine-wide values.
-
-HTML and EAPI both read `ZLIB_DOMAIN`. It overrides the domain saved in `~/.config/zlib/session.json`; if you unset it, the CLI uses the saved domain. A new login without `--domain` requires `ZLIB_DOMAIN`. EAPI login checks that domain before requesting account credentials.
-
-A successful login writes `ZLIB_DOMAIN` into `~/.config/zlib/.env`, replacing the assignment already there and leaving every other line alone. That is the lowest-precedence of the three sources, so an exported variable or a working-directory `.env` still wins over it — check those first when a command targets a mirror you did not choose.
-
-| Variable                | Description                                                     |
-| ----------------------- | --------------------------------------------------------------- |
-| `ZLIB_DOMAIN`           | Domain for HTML and EAPI; used when login omits `--domain`      |
-| `ZLIB_PROXY`            | Proxy URL, e.g. `http://127.0.0.1:7890`                         |
-| `ZLIB_SMTP_PWD`         | SMTP password for Kindle delivery                               |
-| `ZLIB_THEME`            | Override theme without changing config                          |
-| `ZLIB_DOWNLOAD_DIR`     | Default destination for downloads when `--dir` is omitted       |
-| `ZLIB_DOWNLOAD_RETRIES` | Retries for dropped connections and `502`/`503`/`504` responses |
-
-`ZLIB_DOWNLOAD_RETRIES` defaults to `3`.
-
-`ZLIB_DOWNLOAD_DIR` applies to `download`, `search` and `history`, and expands a leading `~`. An explicit `--dir` always overrides it, so `--dir .` still means the current directory. Unset or blank, downloads land in the current directory as before.
-
-**Edit the global env file** (`~/.config/zlib/.env`, one `KEY=value` per line):
-
-```bash
-mkdir -p ~/.config/zlib && touch ~/.config/zlib/.env && chmod 600 ~/.config/zlib/.env
-# open it in your editor:
-notepad "$env:USERPROFILE\.config\zlib\.env"   # Windows (PowerShell)
-open -t ~/.config/zlib/.env                       # macOS
-${EDITOR:-nano} ~/.config/zlib/.env               # Linux
-```
+> **防骗提示**：网络上存在大量第三方的 Z-Library 镜像站点。请注意：**这些镜像站页面内的捐赠、打赏与赞助渠道资金绝大多数并不会流向原官方团队，而是直接流入私人口袋**！请广大书友务必谨慎鉴别，切勿盲目充值打赏！

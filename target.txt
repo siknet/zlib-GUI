@@ -1,0 +1,8 @@
+# 项目名称: zlib-GUI 桌面客户端
+# 核心目的: 为 zlib 命令行工具打造现代化、轻量美观的桌面客户端（基于 Wails v2 + Vue 3 + TypeScript + Tailwind CSS）
+
+- [x] [PHASE/ENV] 安装 Wails CLI 并完成环境初始化 :: 安装 wails v2 并加入 PATH，通过 wails doctor 环境诊断
+- [x] [PHASE/SCAFFOLD] 初始化 Wails 项目结构 :: 构建前端 (Vue 3 + TS + Tailwind CSS) 与后端绑定骨架，配置与根目录 github.com/heartleo/zlib 依赖
+- [x] [PHASE/BACKEND] 封装核心 Backend API (app.go) :: 实现自动域名测速与健康选择、登录与凭证持久化、搜索与筛选、下载任务管理及实时进度广播
+- [x] [PHASE/FRONTEND] 搭建现代化极简磨砂 UI 界面 :: 打造自适应暗黑模式、卡片/列表书籍流、格式筛选、下载抽屉、网络代理与节点优选设置
+- [x] [PHASE/TEST] 联调验证与打包 :: 成功完成整体构建与联调打包，产物生成至 app/build/bin/app.exe (约 10MB，轻量原生)

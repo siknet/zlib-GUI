@@ -1,0 +1,2118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vibe Coding 项目与任务流转看板</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #090D14;
+      --bg-surface: #111723;
+      --bg-card: #182030;
+      --bg-card-hover: #222C42;
+      --border-subtle: #253147;
+      --border-bright: #3B4B68;
+      
+      --text-main: #F3F6FA;
+      --text-muted: #8E9FB8;
+      --text-dim: #5C6B84;
+      
+      --accent-target: #F59E0B;
+      --accent-target-bg: rgba(245, 158, 11, 0.12);
+      --accent-issue: #EF4444;
+      --accent-issue-bg: rgba(239, 68, 68, 0.12);
+      --accent-progress: #10B981;
+      --accent-progress-bg: rgba(16, 185, 129, 0.12);
+      --accent-vibe: #06B6D4;
+      --accent-vibe-bg: rgba(6, 182, 212, 0.12);
+      
+      --font-sans: 'Outfit', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', Consolas, Monaco, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      padding: 24px 32px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Navigation Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .brand-section {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .badge-vibe {
+      background: linear-gradient(135deg, #06B6D4, #3B82F6);
+      color: #FFFFFF;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      box-shadow: 0 0 16px rgba(6, 182, 212, 0.35);
+    }
+
+    .header-titles h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .header-titles .meta-sub {
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 0.88rem;
+      font-family: var(--font-sans);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      user-select: none;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-bright);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-ai {
+      background: var(--accent-vibe-bg);
+      color: var(--accent-vibe);
+      border-color: rgba(6, 182, 212, 0.4);
+      font-weight: 600;
+    }
+    .btn-ai:hover {
+      background: rgba(6, 182, 212, 0.22);
+      border-color: var(--accent-vibe);
+      box-shadow: 0 0 12px rgba(6, 182, 212, 0.3);
+    }
+
+    .btn-save {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent-progress);
+      border-color: rgba(16, 185, 129, 0.4);
+      font-weight: 600;
+    }
+    .btn-save:hover {
+      background: rgba(16, 185, 129, 0.25);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-sm {
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      border-radius: 6px;
+    }
+
+    /* Target Mission Banner */
+    .mission-card {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(6, 182, 212, 0.04));
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .mission-meta {
+      flex: 1;
+      min-width: 280px;
+    }
+
+    .mission-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent-target);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mission-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .mission-purpose {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .mission-stats {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .mini-stat {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 14px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .mini-stat-num {
+      font-size: 1.2rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+    .mini-stat-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    /* Toolbar / Filter */
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      max-width: 400px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 8px 12px 8px 36px;
+      color: var(--text-main);
+      font-size: 0.88rem;
+      font-family: var(--font-sans);
+      outline: none;
+      transition: all 0.2s;
+    }
+    .search-input:focus {
+      border-color: var(--accent-vibe);
+      box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.15);
+    }
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      font-size: 0.85rem;
+    }
+
+    .source-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+
+    .pill {
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill.active {
+      border-color: rgba(16, 185, 129, 0.4);
+      color: var(--accent-progress);
+      background: rgba(16, 185, 129, 0.08);
+    }
+    .pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* Kanban Grid */
+    .kanban-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+      align-items: start;
+      flex: 1;
+    }
+
+    @media (max-width: 1024px) {
+      .kanban-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kanban-col {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 310px);
+      min-height: 500px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+    }
+
+    .col-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.015);
+    }
+
+    .col-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .col-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .col-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+      letter-spacing: 0.2px;
+    }
+
+    .col-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .col-count {
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      padding: 2px 8px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .col-body {
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    /* Cards */
+    .task-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 14px 15px;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .task-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-bright);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .task-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      padding: 2px 7px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .tag-target { background: var(--accent-target-bg); color: var(--accent-target); border: 1px solid rgba(245, 158, 11, 0.3); }
+    .tag-issue-high { background: var(--accent-issue-bg); color: var(--accent-issue); border: 1px solid rgba(239, 68, 68, 0.3); }
+    .tag-issue-mid { background: var(--accent-vibe-bg); color: var(--accent-vibe); border: 1px solid rgba(6, 182, 212, 0.3); }
+    .tag-issue-low { background: rgba(142, 159, 184, 0.12); color: var(--text-muted); border: 1px solid var(--border-subtle); }
+    .tag-progress { background: var(--accent-progress-bg); color: var(--accent-progress); border: 1px solid rgba(16, 185, 129, 0.3); }
+
+    .task-id {
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      color: var(--text-dim);
+    }
+
+    .task-name {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.35;
+    }
+
+    .task-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      color: var(--text-dim);
+      padding-top: 6px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.06);
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-act-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s;
+    }
+    .card-act-btn:hover {
+      background: var(--bg-card-hover);
+      color: var(--text-main);
+      border-color: var(--border-bright);
+    }
+    .card-act-btn.btn-resolve:hover {
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--accent-progress);
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+    .card-act-btn.btn-reopen:hover {
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--accent-target);
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+    .card-act-btn.btn-delete:hover {
+      background: rgba(239, 68, 68, 0.2);
+      color: var(--accent-issue);
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    /* Scratchpad Section (心流便签与暂存区) */
+    .scratchpad-section {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      margin-top: 24px;
+      padding: 16px 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .scratchpad-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .scratchpad-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-main);
+    }
+    .scratchpad-input-wrap {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .scratchpad-input {
+      flex: 1;
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 9px 14px;
+      color: var(--text-main);
+      font-size: 0.88rem;
+      font-family: var(--font-sans);
+      outline: none;
+      transition: all 0.2s;
+    }
+    .scratchpad-input:focus {
+      border-color: var(--accent-vibe);
+      box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.15);
+    }
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+    .note-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+    .note-card:hover {
+      border-color: var(--border-bright);
+      background: var(--bg-card-hover);
+    }
+    .note-text {
+      font-size: 0.85rem;
+      color: var(--text-main);
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    .note-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      padding-top: 6px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.06);
+    }
+    .note-actions {
+      display: flex;
+      gap: 4px;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 13, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .modal-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-bright);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 680px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      max-height: 85vh;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.4rem;
+      cursor: pointer;
+      line-height: 1;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFF;
+    }
+
+    .modal-body {
+      padding: 22px;
+      overflow-y: auto;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-pre {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 14px;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--text-main);
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .modal-footer {
+      padding: 14px 22px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      background: rgba(0, 0, 0, 0.15);
+    }
+
+    /* Form Fields */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+    .form-input, .form-textarea, .form-select {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: var(--text-main);
+      font-size: 0.9rem;
+      font-family: var(--font-sans);
+      outline: none;
+      transition: all 0.2s;
+    }
+    .form-input:focus, .form-textarea:focus, .form-select:focus {
+      border-color: var(--accent-vibe);
+      box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.15);
+    }
+    .form-textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #10B981;
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 10px 18px;
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(16, 185, 129, 0.35);
+      z-index: 2000;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-subtle); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
+
+    #file-input { display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header>
+    <div class="brand-section">
+      <div class="badge-vibe">Vibe Flow</div>
+      <div class="header-titles">
+        <h1 id="app-heading">Vibe Coding 任务看板</h1>
+        <div class="meta-sub">
+          <span>关联文件:</span>
+          <code>target.txt</code> · <code>issue.txt</code> · <code>progress.txt</code>
+          <span id="unsaved-badge" style="display:none; color:var(--accent-target); font-weight:600; margin-left:8px;">● 有未保存修改</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn btn-save" onclick="openSaveModal()">
+        💾 保存 / 导出文件
+      </button>
+      <button class="btn btn-ai" onclick="openAIPromptModal()">
+        ✨ AI 上下文 Prompt
+      </button>
+      <button class="btn" onclick="document.getElementById('file-input').click()">
+        📂 载入文件
+      </button>
+      <input type="file" id="file-input" accept=".txt,.md" multiple onchange="handleFileSelect(event)">
+      <button class="btn" onclick="loadAllFiles(true)">
+        🔄 重新载入
+      </button>
+    </div>
+  </header>
+
+  <!-- Target & Mission Header (任务名称与目的核心区域) -->
+  <section class="mission-card" id="mission-card">
+    <div class="mission-meta">
+      <div class="mission-label">
+        <span>🎯 当前项目与任务目标 (Target)</span>
+      </div>
+      <div class="mission-title" id="current-task-name">加载中...</div>
+      <div class="mission-purpose" id="current-task-purpose">正在同步目标与任务目的信息...</div>
+    </div>
+    <div class="mission-stats">
+      <div class="mini-stat">
+        <div class="mini-stat-num" id="stat-issues" style="color: var(--accent-issue);">0</div>
+        <div class="mini-stat-label">待解决问题</div>
+      </div>
+      <div class="mini-stat">
+        <div class="mini-stat-num" id="stat-targets" style="color: var(--accent-target);">0</div>
+        <div class="mini-stat-label">规划目标</div>
+      </div>
+      <div class="mini-stat">
+        <div class="mini-stat-num" id="stat-progress" style="color: var(--accent-progress);">0</div>
+        <div class="mini-stat-label">已完成</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Toolbar & Filters -->
+  <section class="toolbar">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" class="search-input" id="search-input" placeholder="搜索任务、Bug 或已完成功能..." oninput="handleSearch()">
+    </div>
+
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <button class="btn btn-sm" id="auto-sync-btn" onclick="toggleAutoSync()" style="color:var(--accent-progress); border-color:rgba(16,185,129,0.3);">
+        🟢 自动同步: 开启 (3s)
+      </button>
+      <div class="source-pills">
+        <div class="pill active" id="pill-target">
+          <span class="pill-dot"></span> target.txt
+        </div>
+        <div class="pill active" id="pill-issue">
+          <span class="pill-dot"></span> issue.txt
+        </div>
+        <div class="pill active" id="pill-progress">
+          <span class="pill-dot"></span> progress.txt
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Kanban Columns -->
+  <main class="kanban-grid">
+    
+    <!-- 1. Target Column -->
+    <div class="kanban-col">
+      <div class="col-header">
+        <div class="col-title-wrap">
+          <span class="col-dot" style="background: var(--accent-target);"></span>
+          <span class="col-title">项目目标与任务规划</span>
+        </div>
+        <div class="col-header-actions">
+          <button class="btn btn-sm" onclick="openAddTargetModal()" style="color:var(--accent-target); border-color:rgba(245, 158, 11, 0.3);">+ 新增目标</button>
+          <span class="col-count" id="count-targets">0</span>
+        </div>
+      </div>
+      <div class="col-body" id="col-targets"></div>
+    </div>
+
+    <!-- 2. Issue Column -->
+    <div class="kanban-col">
+      <div class="col-header">
+        <div class="col-title-wrap">
+          <span class="col-dot" style="background: var(--accent-issue);"></span>
+          <span class="col-title">现在存在的问题</span>
+        </div>
+        <div class="col-header-actions">
+          <button class="btn btn-sm" onclick="openAddIssueModal()" style="color:var(--accent-issue); border-color:rgba(239, 68, 68, 0.3);">+ 提报问题</button>
+          <span class="col-count" id="count-issues">0</span>
+        </div>
+      </div>
+      <div class="col-body" id="col-issues"></div>
+    </div>
+
+    <!-- 3. Progress Column -->
+    <div class="kanban-col">
+      <div class="col-header">
+        <div class="col-title-wrap">
+          <span class="col-dot" style="background: var(--accent-progress);"></span>
+          <span class="col-title">当前进度与已完成</span>
+        </div>
+        <div class="col-header-actions">
+          <button class="btn btn-sm" onclick="openAddProgressModal()" style="color:var(--accent-progress); border-color:rgba(16, 185, 129, 0.3);">+ 记录进度</button>
+          <span class="col-count" id="count-progress">0</span>
+        </div>
+      </div>
+      <div class="col-body" id="col-progress"></div>
+    </div>
+
+  </main>
+
+  <!-- Vibe Scratchpad (心流便签与灵感暂存区) -->
+  <section class="scratchpad-section" id="scratchpad-section">
+    <div class="scratchpad-header">
+      <div class="scratchpad-title">
+        <span>📝 Vibe 心流便签与灵感暂存 (Scratchpad)</span>
+        <span class="col-count" id="count-notes">0</span>
+      </div>
+      <div style="font-size:0.8rem; color:var(--text-muted);">
+        随手记录临时想法、待测点与灵感碎片，支持一键转为目标或隐患
+      </div>
+    </div>
+    <div class="scratchpad-input-wrap">
+      <input type="text" id="scratchpad-input" class="scratchpad-input" placeholder="💡 随手记录灵感碎片、待查代码或临时备忘... (按回车直接添加)" onkeydown="handleScratchpadKey(event)">
+      <button class="btn btn-ai btn-sm" onclick="addScratchpadNote()">+ 记录便签</button>
+    </div>
+    <div class="notes-grid" id="notes-grid"></div>
+  </section>
+
+  <!-- Generic Detail Modal -->
+  <div class="modal-overlay" id="detail-modal" onclick="closeModal('detail-modal')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-task-title">详情</h3>
+        <button class="modal-close" onclick="closeModal('detail-modal')">×</button>
+      </div>
+      <div class="modal-body" id="modal-task-body"></div>
+      <div class="modal-footer" id="modal-detail-footer"></div>
+    </div>
+  </div>
+
+  <!-- Add Target Modal -->
+  <div class="modal-overlay" id="add-target-modal" onclick="closeModal('add-target-modal')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 class="modal-title">🎯 手动新增目标 (Target)</h3>
+        <button class="modal-close" onclick="closeModal('add-target-modal')">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">阶段 / 模块标签 (Tag)</label>
+          <input type="text" class="form-input" id="target-tag-input" placeholder="例如: PHASE2, CORE, UI, COMBOS" value="PHASE2">
+        </div>
+        <div class="form-group">
+          <label class="form-label">目标 / 任务名称</label>
+          <input type="text" class="form-input" id="target-title-input" placeholder="简短清晰的任务标题">
+        </div>
+        <div class="form-group">
+          <label class="form-label">详细描述与验收要求 (:: 后的内容)</label>
+          <textarea class="form-textarea" id="target-desc-input" placeholder="详细实现步骤、影响文件与完成标准..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">所属阶段分组 (可选)</label>
+          <input type="text" class="form-input" id="target-group-input" placeholder="例如: 阶段 2：构建单机正式原型">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ai" onclick="submitNewTarget()">✨ 确认添加</button>
+        <button class="btn" onclick="closeModal('add-target-modal')">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Issue Modal -->
+  <div class="modal-overlay" id="add-issue-modal" onclick="closeModal('add-issue-modal')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 class="modal-title">🐛 手动提报问题 (Issue)</h3>
+        <button class="modal-close" onclick="closeModal('add-issue-modal')">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">严重级别</label>
+          <select class="form-select" id="issue-tag-input">
+            <option value="HIGH">HIGH (阻碍性 / 闪退 / 严重破坏)</option>
+            <option value="MID" selected>MID (功能缺失 / 体验异常)</option>
+            <option value="LOW">LOW (优化建议 / 代码规范)</option>
+            <option value="WIP">WIP (进行中攻坚)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">问题标题</label>
+          <input type="text" class="form-input" id="issue-title-input" placeholder="一句话概括 Bug 或隐患">
+        </div>
+        <div class="form-group">
+          <label class="form-label">问题现象与分析 (:: 后的内容)</label>
+          <textarea class="form-textarea" id="issue-desc-input" placeholder="重现步骤、关联代码文件及建议修复思路..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ai" onclick="submitNewIssue()">🐛 提交问题</button>
+        <button class="btn" onclick="closeModal('add-issue-modal')">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Progress Modal -->
+  <div class="modal-overlay" id="add-progress-modal" onclick="closeModal('add-progress-modal')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 class="modal-title">✅ 手动记录进度 (Progress)</h3>
+        <button class="modal-close" onclick="closeModal('add-progress-modal')">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">模块分类标签</label>
+          <input type="text" class="form-input" id="progress-tag-input" placeholder="例如: CORE, UI, AI, TEST" value="CORE">
+        </div>
+        <div class="form-group">
+          <label class="form-label">已完成功能标题</label>
+          <input type="text" class="form-input" id="progress-title-input" placeholder="已交付的功能或里程碑">
+        </div>
+        <div class="form-group">
+          <label class="form-label">交付说明与成果 (:: 后的内容)</label>
+          <textarea class="form-textarea" id="progress-desc-input" placeholder="简述交付成果与验证结论..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ai" onclick="submitNewProgress()">✅ 确认记录</button>
+        <button class="btn" onclick="closeModal('add-progress-modal')">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Save / Export / Sync Modal -->
+  <div class="modal-overlay" id="save-modal" onclick="closeModal('save-modal')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 class="modal-title">💾 数据管理 · 导出与跨设备迁移</h3>
+        <button class="modal-close" onclick="closeModal('save-modal')">×</button>
+      </div>
+      <div class="modal-body">
+        
+        <!-- Section 1: GitHub / 本地配置文件同步 (JSON) -->
+        <div style="background: linear-gradient(135deg, rgba(6, 182, 212, 0.08), rgba(59, 130, 246, 0.04)); border: 1px solid rgba(6, 182, 212, 0.3); border-radius: 10px; padding: 14px 16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <div style="font-weight:700; color:var(--accent-vibe); font-size:0.95rem; display:flex; align-items:center; gap:6px;">
+              🔄 GitHub 项目配置文件 (kanban_config.json)
+            </div>
+            <span style="font-size:0.75rem; color:var(--text-dim);">同目录 Git 仓库版本控制同步</span>
+          </div>
+          <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px; line-height:1.45;">
+            看板已改为完全依赖本地/远程配置文件。您可以导出 kanban_config.json 覆盖当前文件夹，提交至 GitHub 即可在多端同步：
+          </p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-ai" onclick="exportStateJSON()">
+              ⬇️ 导出 kanban_config.json
+            </button>
+            <button class="btn" onclick="copyStateJSON()">
+              📋 复制 JSON 数据
+            </button>
+            <button class="btn" onclick="document.getElementById('import-json-input').click()" style="color:var(--accent-progress); border-color:rgba(16, 185, 129, 0.3);">
+              📤 导入配置文件 (.json)
+            </button>
+            <button class="btn" onclick="openPasteJSONModal()">
+              📥 粘贴 JSON 恢复
+            </button>
+            <input type="file" id="import-json-input" accept=".json" style="display:none;" onchange="handleJSONImport(event)">
+          </div>
+        </div>
+
+        <!-- Section 2: 纯文本导出与下载 -->
+        <div style="margin-top:6px;">
+          <div style="font-weight:700; font-size:0.9rem; color:var(--text-main); margin-bottom:8px;">
+            📑 项目纯文本同步 (txt 格式)
+          </div>
+          <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:10px;">
+            下载或复制标准化文本文件覆盖项目本地目录：
+          </p>
+
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-base); padding:10px 14px; border-radius:8px; border:1px solid var(--border-subtle);">
+              <div>
+                <div style="font-weight:600; color:var(--text-main); font-size:0.88rem;">🎯 target.txt (${projectState.targets.length} 条目标)</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">项目目标与任务规划清单</div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-sm" onclick="copyFileText('target')">📋 复制</button>
+                <button class="btn btn-sm btn-ai" onclick="downloadUpdatedFile('target')">⬇️ 下载</button>
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-base); padding:10px 14px; border-radius:8px; border:1px solid var(--border-subtle);">
+              <div>
+                <div style="font-weight:600; color:var(--text-main); font-size:0.88rem;">🐛 issue.txt (${projectState.issues.length} 条未结问题)</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">缺陷隐患与已解决归档</div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-sm" onclick="copyFileText('issue')">📋 复制</button>
+                <button class="btn btn-sm btn-ai" onclick="downloadUpdatedFile('issue')">⬇️ 下载</button>
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-base); padding:10px 14px; border-radius:8px; border:1px solid var(--border-subtle);">
+              <div>
+                <div style="font-weight:600; color:var(--text-main); font-size:0.88rem;">✅ progress.txt (${projectState.progress.length} 条进度)</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">已交付模块与里程碑记录</div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-sm" onclick="copyFileText('progress')">📋 复制</button>
+                <button class="btn btn-sm btn-ai" onclick="downloadUpdatedFile('progress')">⬇️ 下载</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-save" onclick="downloadAllFiles()">📦 一键打包下载全部 3 个 txt</button>
+        <button class="btn" onclick="closeModal('save-modal')">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paste JSON Modal -->
+  <div class="modal-overlay" id="paste-json-modal" onclick="closeModal('paste-json-modal')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 class="modal-title">📥 粘贴 JSON 快照恢复状态</h3>
+        <button class="modal-close" onclick="closeModal('paste-json-modal')">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.85rem; color:var(--text-muted);">请将从其他机器复制的 JSON 快照内容粘贴在下方：</p>
+        <textarea class="form-textarea" id="paste-json-input" style="height:180px; font-family:var(--font-mono); font-size:0.8rem;" placeholder="粘贴 JSON 内容..."></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ai" onclick="submitPastedJSON()">✨ 恢复并覆盖当前看板</button>
+        <button class="btn" onclick="closeModal('paste-json-modal')">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Context Prompt Modal -->
+  <div class="modal-overlay" id="ai-modal" onclick="closeModal('ai-modal')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 class="modal-title">✨ Vibe Coding AI 上下文 Prompt 生成器</h3>
+        <button class="modal-close" onclick="closeModal('ai-modal')">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.85rem;">直接复制以下内容发送给 AI (Cursor / Claude / Windsurf / Gemini / Antigravity)，快速对齐项目上下文与任务：</p>
+        <pre class="modal-pre" id="ai-prompt-content"></pre>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ai" onclick="copyPromptText()">🚀 一键复制 Prompt</button>
+        <button class="btn" onclick="closeModal('ai-modal')">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast">已复制到剪贴板</div>
+
+  <script>
+    // 状态数据
+    const projectState = {
+      taskName: 'CardGame Vibe Coding',
+      taskPurpose: '构建卡牌对战原型，完成规则隔离、AI决策、小游戏与奖励流转闭环',
+      targets: [],
+      issues: [],
+      resolvedIssues: [],
+      progress: [],
+      notes: [],
+      currentSelectedCard: null,
+      hasUnsavedChanges: false
+    };
+
+    let autoSyncEnabled = true;
+    let autoSyncTimer = null;
+    let lastFileHashes = { target: '', issue: '', progress: '' };
+
+    // 默认回退数据
+    const fallbackData = {
+      taskName: 'CardGame Vibe Coding',
+      taskPurpose: '构建 Godot 4.x 卡牌对战系统，推进单机原型验证与自动化规则测试',
+      targets: [
+        { id: 'T-1', tag: 'PHASE2', tagClass: 'tag-target', title: '统一 Profile & RewardService 架构', desc: '建立统一的奖励解包服务，打通“小游戏 -> 获得卡牌 -> 收藏/卡组”数据流。', file: 'target.txt #17', group: '阶段 2：构建单机正式原型' },
+        { id: 'T-2', tag: 'PHASE2', tagClass: 'tag-target', title: '本地卡牌收藏系统', desc: '实现 systems/collection/card_collection.gd，管理玩家已拥有卡牌列表。', file: 'target.txt #18', group: '阶段 2：构建单机正式原型' }
+      ],
+      issues: [
+        { id: 'I-1', tag: 'HIGH', tagClass: 'tag-issue-high', title: 'Heritage 数据包含绝对本机路径', desc: 'sites.json 包含 L:\\Godot\\photo... 路径，换机器或导出后图片失效。', file: 'issue.txt #11', group: '待解决问题清单' },
+        { id: 'I-2', tag: 'MID', tagClass: 'tag-issue-mid', title: 'Heritage 猜点模块未接入主菜单', desc: 'ui/heritage_guess_view.gd 已存在，但 main.gd 没有菜单按钮入口。', file: 'issue.txt #14', group: '待解决问题清单' }
+      ],
+      progress: [
+        { id: 'P-1', tag: 'CORE', tagClass: 'tag-progress', title: '规则引擎 Core 与 UI 完全隔离', desc: '已将规则、Combo 结算、效果引擎提取为继承 RefCounted 的纯逻辑类。', file: 'progress.txt #9', group: '已完成核心模块' },
+        { id: 'P-2', tag: 'GAMEPLAY', tagClass: 'tag-progress', title: '5 回合顺序发牌与对战流程', desc: '实现了每轮 30 张卡池构建、6 张手牌发牌及 SimpleAI 对抗流程。', file: 'progress.txt #10', group: '已完成核心模块' }
+      ],
+      notes: [
+        { id: 'N-1', text: '💡 待确认：SimpleAI 出牌后是否需要给 UI 预留 0.3s 的发牌缓冲动画？', createdAt: '16:30' }
+      ]
+    };
+
+    // 标准 Markdown/Txt 解析器
+    function parseVibeTxt(text, filename, defaultTagClass) {
+      const items = [];
+      const resolvedItems = [];
+      const lines = text.split('\n');
+      let currentGroup = '';
+      let idCount = 1;
+      let fileMetaName = '';
+      let fileMetaPurpose = '';
+
+      for (let i = 0; i < lines.length; i++) {
+        const rawLine = lines[i];
+        const line = rawLine.trim();
+        if (!line) continue;
+
+        // 解析头部元数据
+        if (line.startsWith('#')) {
+          if (line.includes('任务名称') || line.includes('项目名称') || line.includes('Project:')) {
+            const parts = line.replace(/^#+/, '').trim().split(/[:：]/);
+            if (parts.length > 1) fileMetaName = parts.slice(1).join(':').trim();
+          } else if (line.includes('目的') || line.includes('目标') || line.includes('Purpose:') || line.includes('Goal:')) {
+            const parts = line.replace(/^#+/, '').trim().split(/[:：]/);
+            if (parts.length > 1) fileMetaPurpose = parts.slice(1).join(':').trim();
+          } else if (line.startsWith('# ') && !fileMetaName) {
+            fileMetaName = line.replace(/^#\s*/, '').replace(/\(target\.txt\)|\(issue\.txt\)|\(progress\.txt\)/gi, '').trim();
+          }
+
+          if (line.startsWith('## ')) {
+            currentGroup = line.replace(/^##\s*/, '').trim();
+          }
+          continue;
+        }
+
+        // 解析列表条目: - [ ] 或 - [x] 或 1.
+        const isCheckbox = line.startsWith('- [ ]') || line.startsWith('- [x]');
+        const isNumbered = /^\d+\.\s+/.test(line);
+
+        if (isCheckbox || isNumbered) {
+          const isDone = line.startsWith('- [x]');
+          let content = isCheckbox ? line.substring(5).trim() : line.replace(/^\d+\.\s+/, '').trim();
+          let tag = defaultTagClass === 'tag-issue-high' ? 'BUG' : (isDone ? 'DONE' : 'TASK');
+          let tagClass = isDone ? 'tag-progress' : defaultTagClass;
+
+          const tagMatch = content.match(/^\[([^\]]+)\]/);
+          if (tagMatch) {
+            tag = tagMatch[1].toUpperCase();
+            content = content.substring(tagMatch[0].length).trim();
+
+            if (tag === 'HIGH' || tag === 'BUG' || tag === 'CRITICAL') tagClass = 'tag-issue-high';
+            else if (tag === 'MID' || tag === 'WARN' || tag === 'WIP') tagClass = 'tag-issue-mid';
+            else if (tag === 'LOW' || tag === 'INFO') tagClass = 'tag-issue-low';
+            else if (tag === 'DONE' || tag === 'RESOLVED') tagClass = 'tag-progress';
+            else tagClass = defaultTagClass;
+          }
+
+          let title = content;
+          let desc = '';
+
+          if (content.includes('::')) {
+            const parts = content.split('::');
+            title = parts[0].trim();
+            desc = parts.slice(1).join('::').trim();
+          } else if (content.includes(' : ')) {
+            const parts = content.split(' : ');
+            title = parts[0].trim();
+            desc = parts.slice(1).join(' : ').trim();
+          }
+
+          const parsedItem = {
+            id: `${filename.charAt(0).toUpperCase()}-${idCount++}`,
+            tag: tag,
+            tagClass: tagClass,
+            title: title,
+            desc: desc || title,
+            file: `${filename} #${i + 1}`,
+            group: currentGroup,
+            isDone: isDone,
+            raw: line
+          };
+
+          if (filename === 'issue.txt' && isDone) {
+            resolvedItems.push(parsedItem);
+          } else {
+            items.push(parsedItem);
+          }
+        }
+      }
+
+      return { items, resolvedItems, metaName: fileMetaName, metaPurpose: fileMetaPurpose };
+    }
+
+    async function fetchFileSmart(filename) {
+      // 严格从 kanban.html 同级目录读取
+      const candidatePaths = [
+        `./${filename}`,
+        filename
+      ];
+
+      for (const p of candidatePaths) {
+        try {
+          const res = await fetch(p + '?t=' + Date.now());
+          if (res.ok) {
+            const text = await res.text();
+            if (text && text.trim().length > 0) return text;
+          }
+        } catch (e) {
+          console.warn(`Fetch error for ${p}:`, e);
+        }
+      }
+      return null;
+    }
+
+    async function loadAllFiles(forceReload = false) {
+      let loadedAny = false;
+
+      // 如果不是强制重载模式，优先尝试读取同目录下的 kanban_config.json 配置文件
+      if (!forceReload) {
+        const jsonConfigText = await fetchFileSmart('kanban_config.json');
+        if (jsonConfigText) {
+          try {
+            const parsed = JSON.parse(jsonConfigText);
+            if (parsed.targets && parsed.issues && parsed.progress) {
+              applyImportedState(parsed);
+              projectState.hasUnsavedChanges = false;
+              updateUnsavedBadge();
+              startAutoSync();
+              showToast('已成功从同目录 kanban_config.json 读取配置');
+              return;
+            }
+          } catch(e) {}
+        }
+      }
+
+      // 强制重新载入或未找到 JSON 配置时：直接对 target.txt, issue.txt, progress.txt 进行读取
+      // 1. target.txt
+      const targetText = await fetchFileSmart('target.txt');
+      if (targetText) {
+        lastFileHashes.target = targetText;
+        const parsed = parseVibeTxt(targetText, 'target.txt', 'tag-target');
+        projectState.targets = parsed.items;
+        if (parsed.metaName) projectState.taskName = parsed.metaName;
+        if (parsed.metaPurpose) projectState.taskPurpose = parsed.metaPurpose;
+        loadedAny = true;
+      }
+
+      // 2. issue.txt
+      const issueText = await fetchFileSmart('issue.txt');
+      if (issueText) {
+        lastFileHashes.issue = issueText;
+        const parsed = parseVibeTxt(issueText, 'issue.txt', 'tag-issue-high');
+        projectState.issues = parsed.items;
+        projectState.resolvedIssues = parsed.resolvedItems || [];
+        loadedAny = true;
+      }
+
+      // 3. progress.txt
+      const progressText = await fetchFileSmart('progress.txt');
+      if (progressText) {
+        lastFileHashes.progress = progressText;
+        const parsed = parseVibeTxt(progressText, 'progress.txt', 'tag-progress');
+        projectState.progress = parsed.items;
+        loadedAny = true;
+      }
+
+      projectState.hasUnsavedChanges = false;
+      updateUnsavedBadge();
+      renderDashboard();
+      startAutoSync();
+
+      if (loadedAny) {
+        showToast('已成功从本地 issue.txt、progress.txt、target.txt 重载并更新看板！');
+      } else {
+        if (window.location.protocol === 'file:') {
+          alert('⚠️ 注意：您当前是以文件双击直接打开 (file:// 协议) 的 kanban.html！\n\n浏览器出于安全机制限制，禁止网页自动跨文件 `fetch()` 读取本地 txt。\n\n💡 解决方案：\n1. 在项目根目录使用命令启动本地 Web 服务（例如在命令行运行 npx serve 或 vite 等）；\n2. 或继续使用右上角「📂 载入文件」选择框载入。');
+        } else {
+          showToast('⚠️ 未能在同目录下找到有效 target.txt / issue.txt / progress.txt');
+        }
+      }
+    }
+
+    function saveToCache() {
+      // 禁用 localStorage 存储，更新界面未保存提示状态
+      updateUnsavedBadge();
+    }
+
+    function updateUnsavedBadge() {
+      const badge = document.getElementById('unsaved-badge');
+      if (badge) {
+        badge.style.display = projectState.hasUnsavedChanges ? 'inline' : 'none';
+      }
+    }
+
+    function markStateChanged() {
+      projectState.hasUnsavedChanges = true;
+      saveToCache();
+      renderDashboard();
+    }
+
+    // 手动新增 Target
+    function openAddTargetModal() {
+      document.getElementById('target-title-input').value = '';
+      document.getElementById('target-desc-input').value = '';
+      openModal('add-target-modal');
+    }
+
+    function submitNewTarget() {
+      const tag = (document.getElementById('target-tag-input').value || 'PHASE2').trim().toUpperCase();
+      const title = document.getElementById('target-title-input').value.trim();
+      const desc = document.getElementById('target-desc-input').value.trim();
+      const group = document.getElementById('target-group-input').value.trim() || '新增规划目标';
+
+      if (!title) {
+        alert('请输入任务名称');
+        return;
+      }
+
+      const newId = `T-${projectState.targets.length + 1}`;
+      projectState.targets.unshift({
+        id: newId,
+        tag: tag,
+        tagClass: 'tag-target',
+        title: title,
+        desc: desc || title,
+        file: 'target.txt (新增)',
+        group: group
+      });
+
+      closeModal('add-target-modal');
+      markStateChanged();
+      showToast(`已新增目标: ${title}`);
+    }
+
+    // 手动新增 Issue
+    function openAddIssueModal() {
+      document.getElementById('issue-title-input').value = '';
+      document.getElementById('issue-desc-input').value = '';
+      openModal('add-issue-modal');
+    }
+
+    function submitNewIssue() {
+      const tag = document.getElementById('issue-tag-input').value;
+      const title = document.getElementById('issue-title-input').value.trim();
+      const desc = document.getElementById('issue-desc-input').value.trim();
+
+      if (!title) {
+        alert('请输入问题标题');
+        return;
+      }
+
+      let tagClass = 'tag-issue-high';
+      if (tag === 'MID' || tag === 'WIP') tagClass = 'tag-issue-mid';
+      if (tag === 'LOW') tagClass = 'tag-issue-low';
+
+      const newId = `I-${projectState.issues.length + 1}`;
+      projectState.issues.unshift({
+        id: newId,
+        tag: tag,
+        tagClass: tagClass,
+        title: title,
+        desc: desc || title,
+        file: 'issue.txt (新增)',
+        group: '待解决问题清单'
+      });
+
+      closeModal('add-issue-modal');
+      markStateChanged();
+      showToast(`已提报问题: ${title}`);
+    }
+
+    // 手动新增 Progress
+    function openAddProgressModal() {
+      document.getElementById('progress-title-input').value = '';
+      document.getElementById('progress-desc-input').value = '';
+      openModal('add-progress-modal');
+    }
+
+    function submitNewProgress() {
+      const tag = (document.getElementById('progress-tag-input').value || 'CORE').trim().toUpperCase();
+      const title = document.getElementById('progress-title-input').value.trim();
+      const desc = document.getElementById('progress-desc-input').value.trim();
+
+      if (!title) {
+        alert('请输入已完成功能标题');
+        return;
+      }
+
+      const newId = `P-${projectState.progress.length + 1}`;
+      projectState.progress.unshift({
+        id: newId,
+        tag: tag,
+        tagClass: 'tag-progress',
+        title: title,
+        desc: desc || title,
+        file: 'progress.txt (新增)',
+        group: '已完成核心模块与里程碑'
+      });
+
+      closeModal('add-progress-modal');
+      markStateChanged();
+      showToast(`已记录进度: ${title}`);
+    }
+
+    // 手动关闭/解决 Issue
+    function resolveIssue(id) {
+      const index = projectState.issues.findIndex(i => i.id === id);
+      if (index === -1) return;
+
+      const [resolved] = projectState.issues.splice(index, 1);
+      resolved.tag = 'RESOLVED';
+      resolved.tagClass = 'tag-progress';
+      resolved.isDone = true;
+
+      projectState.resolvedIssues.unshift(resolved);
+      markStateChanged();
+      closeModal('detail-modal');
+      showToast(`已关闭问题: ${resolved.title}`);
+    }
+
+    // 完成 Target 并转移到 Progress
+    function completeTarget(id) {
+      const index = projectState.targets.findIndex(t => t.id === id);
+      if (index === -1) return;
+
+      const [target] = projectState.targets.splice(index, 1);
+      projectState.progress.unshift({
+        id: `P-${projectState.progress.length + 1}`,
+        tag: target.tag === 'PHASE2' ? 'CORE' : target.tag,
+        tagClass: 'tag-progress',
+        title: target.title,
+        desc: target.desc,
+        file: 'progress.txt (由目标流转)',
+        group: '已完成核心模块与里程碑'
+      });
+
+      markStateChanged();
+      closeModal('detail-modal');
+      showToast(`已完成并转入进度: ${target.title}`);
+    }
+
+    // 将已完成的进度条目重新打回到目标与任务规划
+    function reopenToTarget(id) {
+      const index = projectState.progress.findIndex(p => p.id === id);
+      if (index === -1) return;
+
+      const [item] = projectState.progress.splice(index, 1);
+      const targetTag = item.tag === 'CORE' || item.tag === 'GAMEPLAY' ? 'PHASE2' : item.tag;
+
+      projectState.targets.unshift({
+        id: `T-${projectState.targets.length + 1}`,
+        tag: targetTag,
+        tagClass: 'tag-target',
+        title: item.title,
+        desc: item.desc,
+        file: 'target.txt (重新打回)',
+        group: item.group || '阶段 2：构建单机正式原型'
+      });
+
+      markStateChanged();
+      closeModal('detail-modal');
+      showToast(`已将任务重新打回目标规划: ${item.title}`);
+    }
+
+    // 删除条目
+    function deleteItem(id, colType) {
+      if (!confirm('确定删除该条目吗？')) return;
+
+      if (colType === 'targets') {
+        projectState.targets = projectState.targets.filter(t => t.id !== id);
+      } else if (colType === 'issues') {
+        projectState.issues = projectState.issues.filter(i => i.id !== id);
+      } else if (colType === 'progress') {
+        projectState.progress = projectState.progress.filter(p => p.id !== id);
+      }
+
+      markStateChanged();
+      closeModal('detail-modal');
+      showToast('已删除条目');
+    }
+
+    // 文件选择处理
+    function handleFileSelect(event) {
+      const files = event.target.files;
+      if (!files || files.length === 0) return;
+
+      for (let i = 0; i < files.length; i++) {
+        processUploadedFile(files[i]);
+      }
+    }
+
+    function processUploadedFile(file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const text = e.target.result;
+        const name = file.name.toLowerCase();
+
+        if (name.includes('target')) {
+          const parsed = parseVibeTxt(text, 'target.txt', 'tag-target');
+          projectState.targets = parsed.items;
+          if (parsed.metaName) projectState.taskName = parsed.metaName;
+          if (parsed.metaPurpose) projectState.taskPurpose = parsed.metaPurpose;
+          showToast(`已解析 ${file.name}`);
+        } else if (name.includes('issue')) {
+          const parsed = parseVibeTxt(text, 'issue.txt', 'tag-issue-high');
+          projectState.issues = parsed.items;
+          projectState.resolvedIssues = parsed.resolvedItems || [];
+          showToast(`已解析 ${file.name}`);
+        } else if (name.includes('progress')) {
+          const parsed = parseVibeTxt(text, 'progress.txt', 'tag-progress');
+          projectState.progress = parsed.items;
+          showToast(`已解析 ${file.name}`);
+        }
+        projectState.hasUnsavedChanges = false;
+        saveToCache();
+        renderDashboard();
+      };
+      reader.readAsText(file);
+    }
+
+    window.addEventListener('dragover', (e) => e.preventDefault());
+    window.addEventListener('drop', (e) => {
+      e.preventDefault();
+      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        for (let i = 0; i < e.dataTransfer.files.length; i++) {
+          processUploadedFile(e.dataTransfer.files[i]);
+        }
+      }
+    });
+
+    function renderDashboard() {
+      // 头部任务与目的
+      document.getElementById('current-task-name').innerText = projectState.taskName || '未命名 Vibe Coding 任务';
+      document.getElementById('current-task-purpose').innerText = projectState.taskPurpose || '暂无明确目的描述，可在 target.txt 头部补充';
+
+      // 统计数字
+      document.getElementById('stat-issues').innerText = projectState.issues.length;
+      document.getElementById('stat-targets').innerText = projectState.targets.length;
+      document.getElementById('stat-progress').innerText = projectState.progress.length;
+
+      document.getElementById('count-targets').innerText = projectState.targets.length;
+      document.getElementById('count-issues').innerText = projectState.issues.length;
+      document.getElementById('count-progress').innerText = projectState.progress.length;
+
+      updateUnsavedBadge();
+
+      // 过滤与渲染
+      const filter = (document.getElementById('search-input').value || '').toLowerCase().trim();
+      renderColumn('col-targets', projectState.targets, filter, 'targets');
+      renderColumn('col-issues', projectState.issues, filter, 'issues');
+      renderColumn('col-progress', projectState.progress, filter, 'progress');
+      renderNotes();
+    }
+
+    // 渲染心流便签列表
+    function renderNotes() {
+      const container = document.getElementById('notes-grid');
+      const countBadge = document.getElementById('count-notes');
+      if (!container) return;
+
+      const notes = projectState.notes || [];
+      if (countBadge) countBadge.innerText = notes.length;
+
+      if (notes.length === 0) {
+        container.innerHTML = `<div style="grid-column: 1/-1; color: var(--text-dim); font-size: 0.83rem; padding: 12px 0; text-align: center;">暂无便签，输入临时想法回车即可记录 💡</div>`;
+        return;
+      }
+
+      container.innerHTML = notes.map(note => `
+        <div class="note-card">
+          <div class="note-text">${escapeHtml(note.text)}</div>
+          <div class="note-footer">
+            <span>⏱️ ${escapeHtml(note.createdAt || '刚刚')}</span>
+            <div class="note-actions">
+              <button class="card-act-btn" onclick="convertNoteToTarget('${note.id}')" title="将此便签转为目标">🎯 转目标</button>
+              <button class="card-act-btn" onclick="convertNoteToIssue('${note.id}')" title="将此便签转为隐患">🐛 转问题</button>
+              <button class="card-act-btn" onclick="copyNote('${note.id}')" title="复制便签内容">📋</button>
+              <button class="card-act-btn btn-delete" onclick="deleteNote('${note.id}')" title="删除便签">🗑️</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addScratchpadNote() {
+      const input = document.getElementById('scratchpad-input');
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      if (!projectState.notes) projectState.notes = [];
+      projectState.notes.unshift({
+        id: `N-${Date.now()}`,
+        text: text,
+        createdAt: timeStr
+      });
+
+      input.value = '';
+      markStateChanged();
+      showToast('已记录心流便签 📝');
+    }
+
+    function handleScratchpadKey(event) {
+      if (event.key === 'Enter') {
+        addScratchpadNote();
+      }
+    }
+
+    function deleteNote(id) {
+      if (!projectState.notes) return;
+      projectState.notes = projectState.notes.filter(n => n.id !== id);
+      markStateChanged();
+      showToast('已删除便签');
+    }
+
+    function copyNote(id) {
+      const note = (projectState.notes || []).find(n => n.id === id);
+      if (!note) return;
+      navigator.clipboard.writeText(note.text).then(() => {
+        showToast('已复制便签内容');
+      });
+    }
+
+    function convertNoteToTarget(id) {
+      const note = (projectState.notes || []).find(n => n.id === id);
+      if (!note) return;
+      openAddTargetModal();
+      document.getElementById('target-title-input').value = note.text;
+      document.getElementById('target-desc-input').value = note.text;
+    }
+
+    function convertNoteToIssue(id) {
+      const note = (projectState.notes || []).find(n => n.id === id);
+      if (!note) return;
+      openAddIssueModal();
+      document.getElementById('issue-title-input').value = note.text;
+      document.getElementById('issue-desc-input').value = note.text;
+    }
+
+    // 自动静默轮询与热重载 (Live File Watcher)
+    function startAutoSync() {
+      if (autoSyncTimer) clearInterval(autoSyncTimer);
+      autoSyncTimer = setInterval(checkFileAutoSync, 3500);
+    }
+
+    function toggleAutoSync() {
+      autoSyncEnabled = !autoSyncEnabled;
+      const btn = document.getElementById('auto-sync-btn');
+      if (autoSyncEnabled) {
+        btn.innerHTML = '🟢 自动同步: 开启 (3s)';
+        btn.style.color = 'var(--accent-progress)';
+        btn.style.borderColor = 'rgba(16,185,129,0.3)';
+        startAutoSync();
+        showToast('已开启本地文件自动热重载监听');
+      } else {
+        btn.innerHTML = '⏸️ 自动同步: 已暂停';
+        btn.style.color = 'var(--text-muted)';
+        btn.style.borderColor = 'var(--border-subtle)';
+        if (autoSyncTimer) clearInterval(autoSyncTimer);
+        showToast('已暂停自动同步');
+      }
+    }
+
+    async function checkFileAutoSync() {
+      if (!autoSyncEnabled || projectState.hasUnsavedChanges) return;
+
+      try {
+        let changed = false;
+        const [targetText, issueText, progressText] = await Promise.all([
+          fetchFileSmart('target.txt'),
+          fetchFileSmart('issue.txt'),
+          fetchFileSmart('progress.txt')
+        ]);
+
+        if (targetText && targetText !== lastFileHashes.target) {
+          lastFileHashes.target = targetText;
+          const parsed = parseVibeTxt(targetText, 'target.txt', 'tag-target');
+          projectState.targets = parsed.items;
+          if (parsed.metaName) projectState.taskName = parsed.metaName;
+          if (parsed.metaPurpose) projectState.taskPurpose = parsed.metaPurpose;
+          changed = true;
+        }
+
+        if (issueText && issueText !== lastFileHashes.issue) {
+          lastFileHashes.issue = issueText;
+          const parsed = parseVibeTxt(issueText, 'issue.txt', 'tag-issue-high');
+          projectState.issues = parsed.items;
+          projectState.resolvedIssues = parsed.resolvedItems || [];
+          changed = true;
+        }
+
+        if (progressText && progressText !== lastFileHashes.progress) {
+          lastFileHashes.progress = progressText;
+          const parsed = parseVibeTxt(progressText, 'progress.txt', 'tag-progress');
+          projectState.progress = parsed.items;
+          changed = true;
+        }
+
+        if (changed) {
+          saveToCache();
+          renderDashboard();
+          showToast('⚡ 检测到本地文本变更，已自动热重载');
+        }
+      } catch (err) {}
+    }
+
+    function renderColumn(colId, list, query, colType) {
+      const container = document.getElementById(colId);
+      const filtered = query
+        ? list.filter(item => item.title.toLowerCase().includes(query) || item.desc.toLowerCase().includes(query) || item.tag.toLowerCase().includes(query))
+        : list;
+
+      if (!filtered || filtered.length === 0) {
+        container.innerHTML = `<div style="color: var(--text-dim); font-size: 0.85rem; text-align: center; padding: 40px 10px;">暂无相关条目</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((item, idx) => `
+        <div class="task-card" onclick="openDetailModal('${item.id}', '${colType}')">
+          <div class="card-top">
+            <span class="task-tag ${item.tagClass}">${escapeHtml(item.tag)}</span>
+            <span class="task-id">${escapeHtml(item.id)}</span>
+          </div>
+          <div class="task-name">${escapeHtml(item.title)}</div>
+          <div class="task-desc">${escapeHtml(item.desc)}</div>
+          <div class="card-footer">
+            <span>📄 ${escapeHtml(item.file)}</span>
+            <div class="card-actions" onclick="event.stopPropagation()">
+              ${colType === 'targets' ? `
+                <button class="card-act-btn btn-resolve" onclick="completeTarget('${item.id}')" title="标记完成并转入 progress.txt">✓ 完成</button>
+              ` : ''}
+              ${colType === 'issues' ? `
+                <button class="card-act-btn btn-resolve" onclick="resolveIssue('${item.id}')" title="关闭该 Bug 并归档">✓ 关闭</button>
+              ` : ''}
+              ${colType === 'progress' ? `
+                <button class="card-act-btn btn-reopen" onclick="reopenToTarget('${item.id}')" title="重新打回到目标规划">↩️ 打回目标</button>
+              ` : ''}
+              <button class="card-act-btn btn-delete" onclick="deleteItem('${item.id}', '${colType}')" title="删除该条目">🗑️</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function handleSearch() {
+      renderDashboard();
+    }
+
+    // Modal 详情展示
+    function openDetailModal(id, colType) {
+      let pool = projectState.targets;
+      if (colType === 'issues') pool = projectState.issues;
+      if (colType === 'progress') pool = projectState.progress;
+
+      const item = pool.find(x => x.id === id);
+      if (!item) return;
+
+      projectState.currentSelectedCard = item;
+      document.getElementById('modal-task-title').innerText = item.title;
+      document.getElementById('modal-task-body').innerHTML = `
+        <div>
+          <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
+            <span class="task-tag ${item.tagClass}">${escapeHtml(item.tag)}</span>
+            <span style="font-family: var(--font-mono); font-size:0.8rem; color:var(--text-dim);">${escapeHtml(item.file)}</span>
+            ${item.group ? `<span style="font-size:0.8rem; color:var(--accent-vibe);">[${escapeHtml(item.group)}]</span>` : ''}
+          </div>
+          <div style="font-size: 1.05rem; font-weight:600; color:var(--text-main); margin-bottom: 12px;">
+            ${escapeHtml(item.title)}
+          </div>
+          <div style="background: var(--bg-card); padding: 14px; border-radius: 8px; border: 1px solid var(--border-subtle); color: var(--text-main); white-space: pre-wrap;">
+            ${escapeHtml(item.desc)}
+          </div>
+        </div>
+      `;
+
+      let footerHtml = `
+        <button class="btn btn-ai" onclick="copyCardAsPrompt()">📋 复制单任务 Prompt</button>
+      `;
+
+      if (colType === 'targets') {
+        footerHtml += `<button class="btn btn-save" onclick="completeTarget('${item.id}')">✓ 标记为已完成</button>`;
+      } else if (colType === 'issues') {
+        footerHtml += `<button class="btn btn-save" onclick="resolveIssue('${item.id}')">✓ 标记为已解决并关闭</button>`;
+      } else if (colType === 'progress') {
+        footerHtml += `<button class="btn btn-ai" style="color:var(--accent-target); border-color:rgba(245,158,11,0.4);" onclick="reopenToTarget('${item.id}')">↩️ 重新打回到目标规划</button>`;
+      }
+
+      footerHtml += `<button class="btn" onclick="closeModal('detail-modal')">关闭</button>`;
+      document.getElementById('modal-detail-footer').innerHTML = footerHtml;
+
+      openModal('detail-modal');
+    }
+
+    function copyCardAsPrompt() {
+      const item = projectState.currentSelectedCard;
+      if (!item) return;
+
+      const prompt = `【任务名称】: ${projectState.taskName}\n【任务目标】: ${item.title}\n【详细要求】: ${item.desc}\n【关联文件与位置】: ${item.file}\n【项目目的】: ${projectState.taskPurpose}`;
+      navigator.clipboard.writeText(prompt).then(() => {
+        showToast('已复制单任务 AI Prompt！');
+      });
+    }
+
+    // 生成目标文件文本格式
+    function generateTargetFileText() {
+      let content = `# 任务名称: ${projectState.taskName}\n# 任务目的: ${projectState.taskPurpose}\n# ----------------------------------------------------------------------\n# 【Vibe Coding / 目标清单】\n# - [ ] [标签] 任务标题 :: 任务详细描述与验收要求\n# ----------------------------------------------------------------------\n\n`;
+
+      const groups = {};
+      projectState.targets.forEach(t => {
+        const grp = t.group || '未分组目标';
+        if (!groups[grp]) groups[grp] = [];
+        groups[grp].push(t);
+      });
+
+      for (const [grp, items] of Object.entries(groups)) {
+        content += `## ${grp}\n\n`;
+        items.forEach(item => {
+          content += `- [ ] [${item.tag}] ${item.title} :: ${item.desc}\n`;
+        });
+        content += '\n';
+      }
+
+      return content.trim() + '\n';
+    }
+
+    function generateIssueFileText() {
+      let content = `# 问题与隐患清单 (issue.txt)\n# ----------------------------------------------------------------------\n# 【手工/AI 写入规范】\n# - [ ] [严重级别] 标题 :: 详细问题现象、分析与修复建议\n# - [x] [RESOLVED] 已修复的问题标题 :: 修复方案说明\n# ----------------------------------------------------------------------\n\n## 待解决问题清单\n\n`;
+
+      projectState.issues.forEach(item => {
+        content += `- [ ] [${item.tag}] ${item.title} :: ${item.desc}\n`;
+      });
+
+      content += `\n## 已解决问题记录\n\n`;
+      projectState.resolvedIssues.forEach(item => {
+        content += `- [x] [RESOLVED] ${item.title} :: ${item.desc}\n`;
+      });
+
+      return content.trim() + '\n';
+    }
+
+    function generateProgressFileText() {
+      let content = `# 已完成模块与历史进度 (progress.txt)\n# ----------------------------------------------------------------------\n# 【交付与进度规范】\n# - [x] [分类/模块] 标题 :: 已完成功能的详细说明与交付成果\n# ----------------------------------------------------------------------\n\n## 已完成核心模块与里程碑\n\n`;
+
+      projectState.progress.forEach(item => {
+        content += `- [x] [${item.tag}] ${item.title} :: ${item.desc}\n`;
+      });
+
+      return content.trim() + '\n';
+    }
+
+    function copyFileText(type) {
+      let text = '';
+      if (type === 'target') text = generateTargetFileText();
+      else if (type === 'issue') text = generateIssueFileText();
+      else if (type === 'progress') text = generateProgressFileText();
+
+      navigator.clipboard.writeText(text).then(() => {
+        showToast(`已复制 ${type}.txt 完整文本内容`);
+      });
+    }
+
+    function downloadFile(filename, text) {
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(a.href);
+    }
+
+    function downloadUpdatedFile(type) {
+      if (type === 'target') downloadFile('target.txt', generateTargetFileText());
+      else if (type === 'issue') downloadFile('issue.txt', generateIssueFileText());
+      else if (type === 'progress') downloadFile('progress.txt', generateProgressFileText());
+      showToast(`正在下载 ${type}.txt...`);
+    }
+
+    function downloadAllFiles() {
+      downloadUpdatedFile('target');
+      setTimeout(() => downloadUpdatedFile('issue'), 200);
+      setTimeout(() => downloadUpdatedFile('progress'), 400);
+      projectState.hasUnsavedChanges = false;
+      saveToCache();
+    }
+
+    function openSaveModal() {
+      openModal('save-modal');
+    }
+
+    // 本地配置文件导出与同步
+    function exportStateJSON() {
+      const snapshot = {
+        app: 'VibeFlowDashboard',
+        version: '1.0',
+        exportedAt: new Date().toISOString(),
+        taskName: projectState.taskName,
+        taskPurpose: projectState.taskPurpose,
+        targets: projectState.targets,
+        issues: projectState.issues,
+        resolvedIssues: projectState.resolvedIssues,
+        progress: projectState.progress,
+        notes: projectState.notes || [],
+        hasUnsavedChanges: false
+      };
+
+      const filename = `kanban_config.json`;
+
+      downloadFile(filename, JSON.stringify(snapshot, null, 2));
+      showToast(`已导出配置文件: ${filename} (覆盖项目同名文件即可提交 Git)`);
+    }
+
+    function copyStateJSON() {
+      const snapshot = {
+        app: 'VibeFlowDashboard',
+        version: '1.0',
+        exportedAt: new Date().toISOString(),
+        taskName: projectState.taskName,
+        taskPurpose: projectState.taskPurpose,
+        targets: projectState.targets,
+        issues: projectState.issues,
+        resolvedIssues: projectState.resolvedIssues,
+        progress: projectState.progress,
+        notes: projectState.notes || [],
+        hasUnsavedChanges: projectState.hasUnsavedChanges
+      };
+
+      navigator.clipboard.writeText(JSON.stringify(snapshot, null, 2)).then(() => {
+        showToast('已复制完整 JSON 快照到剪贴板！');
+      });
+    }
+
+    function handleJSONImport(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          applyImportedState(parsed);
+          showToast(`成功从 ${file.name} 恢复状态！`);
+          closeModal('save-modal');
+        } catch (err) {
+          alert('导入失败：该文件不是有效的 JSON 快照数据');
+        }
+        event.target.value = ''; // 重置 file input
+      };
+      reader.readAsText(file);
+    }
+
+    function openPasteJSONModal() {
+      document.getElementById('paste-json-input').value = '';
+      openModal('paste-json-modal');
+    }
+
+    function submitPastedJSON() {
+      const text = document.getElementById('paste-json-input').value.trim();
+      if (!text) {
+        alert('请先粘贴 JSON 内容');
+        return;
+      }
+
+      try {
+        const parsed = JSON.parse(text);
+        applyImportedState(parsed);
+        closeModal('paste-json-modal');
+        closeModal('save-modal');
+        showToast('成功恢复粘贴的状态快照！');
+      } catch (err) {
+        alert('解析失败：请确保粘贴的是合法的 JSON 格式内容');
+      }
+    }
+
+    function applyImportedState(data) {
+      if (data.targets && Array.isArray(data.targets)) projectState.targets = data.targets;
+      if (data.issues && Array.isArray(data.issues)) projectState.issues = data.issues;
+      if (data.resolvedIssues && Array.isArray(data.resolvedIssues)) projectState.resolvedIssues = data.resolvedIssues;
+      if (data.progress && Array.isArray(data.progress)) projectState.progress = data.progress;
+      if (data.notes && Array.isArray(data.notes)) projectState.notes = data.notes;
+      if (data.taskName) projectState.taskName = data.taskName;
+      if (data.taskPurpose) projectState.taskPurpose = data.taskPurpose;
+      projectState.hasUnsavedChanges = data.hasUnsavedChanges ?? false;
+
+      saveToCache();
+      renderDashboard();
+    }
+
+    // AI Prompt 全局生成器
+    function openAIPromptModal() {
+      const topIssues = projectState.issues.slice(0, 5).map(i => `- [${i.tag}] ${i.title}: ${i.desc}`).join('\n');
+      const topTargets = projectState.targets.slice(0, 5).map(t => `- [${t.tag}] ${t.title}: ${t.desc}`).join('\n');
+      const topProgress = projectState.progress.slice(0, 5).map(p => `- ${p.title}`).join('\n');
+
+      const promptText = 
+`# Vibe Coding 上下文对齐 Prompt
+
+## 项目与任务名称
+${projectState.taskName}
+
+## 核心目的 / 愿景
+${projectState.taskPurpose}
+
+## 🎯 当前下一步主要目标 (target.txt)
+${topTargets || '(暂无)'}
+
+## 🐛 当前待解决问题与隐患 (issue.txt)
+${topIssues || '(暂无)'}
+
+## ✅ 已完成进度与模块 (progress.txt)
+${topProgress || '(暂无)'}
+
+---
+请基于以上上下文，直接协助我解决当前优先级最高的目标或修复相关问题。`;
+
+      document.getElementById('ai-prompt-content').innerText = promptText;
+      openModal('ai-modal');
+    }
+
+    function copyPromptText() {
+      const text = document.getElementById('ai-prompt-content').innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('已复制完整项目 Prompt 到剪贴板！');
+        closeModal('ai-modal');
+      });
+    }
+
+    // 通用 Modal 与 Toast 工具
+    function openModal(id) {
+      document.getElementById(id).style.display = 'flex';
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).style.display = 'none';
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.innerText = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // 启动初始加载
+    loadAllFiles();
+  </script>
+</body>
+</html>

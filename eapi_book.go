@@ -61,14 +61,7 @@ func (c *Client) resolveEAPIFileURL(ctx context.Context, rawURL string) (string,
 	if err != nil {
 		return "", err
 	}
-	// url.Parse returns a nil *URL on failure, and SetDomain assigns c.domain
-	// before validating it, so this error must not be discarded.
-	base, err := url.Parse(c.domain)
-	if err != nil {
-		return "", fmt.Errorf("zlibrary: invalid client domain %q: %w", c.domain, err)
-	}
-	if target.Scheme != base.Scheme || !strings.EqualFold(target.Host, base.Host) ||
-		!strings.HasPrefix(target.Path, "/eapi/book/") || !strings.HasSuffix(target.Path, "/file") {
+	if !strings.HasPrefix(target.Path, "/eapi/book/") || !strings.HasSuffix(target.Path, "/file") {
 		return rawURL, nil
 	}
 
@@ -80,7 +73,9 @@ func (c *Client) resolveEAPIFileURL(ctx context.Context, rawURL string) (string,
 		Success int    `json:"success"`
 		Error   string `json:"error"`
 		File    struct {
-			DownloadLink string `json:"downloadLink"`
+			AllowDownload          *bool  `json:"allowDownload"`
+			DisallowDownloadMessage string `json:"disallowDownloadMessage"`
+			DownloadLink           string `json:"downloadLink"`
 		} `json:"file"`
 		DownloadLink string `json:"downloadLink"`
 		URL          string `json:"url"`
@@ -94,6 +89,26 @@ func (c *Client) resolveEAPIFileURL(ctx context.Context, rawURL string) (string,
 			result.Error = "file request was rejected"
 		}
 		return "", fmt.Errorf("zlibrary: EAPI file request failed: %s", result.Error)
+	}
+	if result.File.AllowDownload != nil && !*result.File.AllowDownload {
+		msg := strings.TrimSpace(result.File.DisallowDownloadMessage)
+		if msg == "" {
+			msg = "今日下载额度已用尽或下载被限制"
+		} else {
+			// Strip HTML tags like <span ...>...</span> from message
+			cleanMsg := strings.ReplaceAll(msg, `&nbsp;`, " ")
+			for strings.Contains(cleanMsg, "<") && strings.Contains(cleanMsg, ">") {
+				start := strings.Index(cleanMsg, "<")
+				end := strings.Index(cleanMsg, ">")
+				if start < end {
+					cleanMsg = cleanMsg[:start] + cleanMsg[end+1:]
+				} else {
+					break
+				}
+			}
+			msg = strings.TrimSpace(cleanMsg)
+		}
+		return "", fmt.Errorf("下载被拦截: %s", msg)
 	}
 	resolved := result.File.DownloadLink
 	if resolved == "" {

@@ -6,48 +6,80 @@ import (
 	"strconv"
 )
 
+// UserProfileInfo holds the user limit, account email and username.
+type UserProfileInfo struct {
+	Limits DownloadLimit
+	Email  string
+	Name   string
+}
+
+func (c *Client) GetUserProfile() (UserProfileInfo, error) {
+	if !c.loggedIn {
+		return UserProfileInfo{}, ErrNotLoggedIn
+	}
+	if c.mode == ClientModeEAPI {
+		body, err := c.eapiGet("/eapi/user/profile", nil)
+		if err != nil {
+			return UserProfileInfo{}, err
+		}
+		var result struct {
+			Success int    `json:"success"`
+			Error   string `json:"error"`
+			User    struct {
+				Email               string `json:"email"`
+				Name                string `json:"name"`
+				DownloadsToday      any    `json:"downloads_today"`
+				DownloadsLimit      any    `json:"downloads_limit"`
+				DailyDownloadsCount any    `json:"dailyDownloadsCount"`
+				DailyDownloadLimit  any    `json:"dailyDownloadLimit"`
+			} `json:"user"`
+		}
+		if err := decodeEAPIJSON(body, &result); err != nil {
+			return UserProfileInfo{}, fmt.Errorf("zlibrary: invalid EAPI profile response: %w", err)
+		}
+		if result.Success != 1 {
+			if result.Error == "" {
+				result.Error = "profile request was rejected"
+			}
+			return UserProfileInfo{}, fmt.Errorf("zlibrary: EAPI profile failed: %s", result.Error)
+		}
+
+		daily := eapiInt(result.User.DownloadsToday)
+		if daily == 0 {
+			daily = eapiInt(result.User.DailyDownloadsCount)
+		}
+		allowed := eapiInt(result.User.DownloadsLimit)
+		if allowed == 0 {
+			allowed = eapiInt(result.User.DailyDownloadLimit)
+		}
+		remaining := allowed - daily
+		if remaining < 0 {
+			remaining = 0
+		}
+		return UserProfileInfo{
+			Limits: DownloadLimit{
+				DailyAmount:    daily,
+				DailyAllowed:   allowed,
+				DailyRemaining: remaining,
+			},
+			Email: result.User.Email,
+			Name:  result.User.Name,
+		}, nil
+	}
+
+	limits, err := c.GetLimits()
+	if err != nil {
+		return UserProfileInfo{}, err
+	}
+	return UserProfileInfo{Limits: limits}, nil
+}
+
 func (c *Client) getLimitsEAPI() (DownloadLimit, error) {
-	body, err := c.eapiGet("/eapi/user/profile", nil)
+	info, err := c.GetUserProfile()
 	if err != nil {
 		return DownloadLimit{}, err
 	}
-	var result struct {
-		Success int    `json:"success"`
-		Error   string `json:"error"`
-		User    struct {
-			DownloadsToday      any `json:"downloads_today"`
-			DownloadsLimit      any `json:"downloads_limit"`
-			DailyDownloadsCount any `json:"dailyDownloadsCount"`
-			DailyDownloadLimit  any `json:"dailyDownloadLimit"`
-		} `json:"user"`
-	}
-	if err := decodeEAPIJSON(body, &result); err != nil {
-		return DownloadLimit{}, fmt.Errorf("zlibrary: invalid EAPI profile response: %w", err)
-	}
-	if result.Success != 1 {
-		if result.Error == "" {
-			result.Error = "profile request was rejected"
-		}
-		return DownloadLimit{}, fmt.Errorf("zlibrary: EAPI profile failed: %s", result.Error)
-	}
-
-	daily := eapiInt(result.User.DownloadsToday)
-	if daily == 0 {
-		daily = eapiInt(result.User.DailyDownloadsCount)
-	}
-	allowed := eapiInt(result.User.DownloadsLimit)
-	if allowed == 0 {
-		allowed = eapiInt(result.User.DailyDownloadLimit)
-	}
-	remaining := allowed - daily
-	if remaining < 0 {
-		remaining = 0
-	}
-	return DownloadLimit{
-		DailyAmount:    daily,
-		DailyAllowed:   allowed,
-		DailyRemaining: remaining,
-	}, nil
+	return info.Limits, nil
 }
 
 func (c *Client) downloadHistoryEAPI(page int) (DownloadHistoryResult, error) {

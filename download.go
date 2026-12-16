@@ -152,6 +152,22 @@ func (c *Client) openDownload(ctx context.Context, client *http.Client, rawURL s
 		if !isRetryableStatus(resp.StatusCode) {
 			return resp, nil
 		}
+		// If Cloudflare/CDN returns 522/524/520 on dl-alps-*.gcdn.ac, try fallback to dln1.ncdn.ec
+		if (resp.StatusCode == 520 || resp.StatusCode == 521 || resp.StatusCode == 522 || resp.StatusCode == 524) && strings.Contains(rawURL, "dl-alps-") {
+			fallbackURL := strings.Replace(rawURL, "dl-alps-2.gcdn.ac", "dln1.ncdn.ec", 1)
+			fallbackURL = strings.Replace(fallbackURL, "dl-alps-1.gcdn.ac", "dln1.ncdn.ec", 1)
+			if fallbackURL != rawURL {
+				drainAndClose(resp.Body)
+				fallbackReq, reqErr := c.newDownloadRequest(ctx, fallbackURL)
+				if reqErr == nil {
+					if fbResp, fbErr := client.Do(fallbackReq); fbErr == nil && !isRetryableStatus(fbResp.StatusCode) {
+						return fbResp, nil
+					} else if fbResp != nil {
+						drainAndClose(fbResp.Body)
+					}
+				}
+			}
+		}
 		lastErr = fmt.Errorf("%w: HTTP %d", ErrDownloadFailed, resp.StatusCode)
 		drainAndClose(resp.Body)
 	}
@@ -174,12 +190,10 @@ func (c *Client) newDownloadRequest(ctx context.Context, rawURL string) (*http.R
 }
 
 // isRetryableStatus reports whether a status code is a gateway failure the
-// next request may well survive. The list is deliberately narrow: 500 and the
-// other 5xx codes usually mean the origin itself rejected the request, so
-// repeating it just burns attempts.
+// next request may well survive.
 func isRetryableStatus(code int) bool {
 	switch code {
-	case http.StatusBadGateway, http.StatusServiceUnavailable, http.StatusGatewayTimeout:
+	case http.StatusBadGateway, http.StatusServiceUnavailable, http.StatusGatewayTimeout, 520, 521, 522, 524:
 		return true
 	default:
 		return false

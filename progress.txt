@@ -1,0 +1,18 @@
+# 已交付功能与里程碑记录 (progress.txt)
+
+- [x] [ENV/INSPECT] 运行环境诊断 :: 检测到 Go 1.25.6, Node v22.20.0, npm 11.6.2，确认根目录存在完整 zlib Go 模块代码
+- [x] [ENV/WAILS] Wails CLI 安装与诊断 :: 成功安装 Wails v2.5.0，系统 WebView2 就绪，环境诊断全部通过
+- [x] [BACKEND/API] 核心 API 与 Go 原生模块绑定 :: 在 app/app.go 中实现域名多并发测速与最优选择、账号密码(EAPI优先)/Cookie双模式认证、配置与凭证持久化(~/.zlib-gui/config.json)、书籍搜索过滤与详情补全、后台下载及速度/进度实时事件广播
+- [x] [FRONTEND/UI] 极简磨砂质感现代界面 :: Vue 3 + TypeScript + Tailwind CSS，支持深色/浅色自适应磨砂玻璃、书籍双列卡片流、一键格式/语言筛选、下载进度抽屉与网络设置弹窗
+- [x] [BUILD/DELIVERY] 桌面应用成品打包 :: 成功编译并打包成独立可执行程序 app/build/bin/app.exe (体积仅 ~10.4MB)
+- [x] [FLOW/DOCTOR] 同步原版引导流与 doctor --eapi 连通性测试 :: 初次启动/无凭证自动弹出服务器可用性窗口，展示 healthy/challenged (✔️) 与 blocked/error (❌)；提供代理设置（HTTP/HTTPS/SOCKS5、IP、端口、鉴权）与 google 204 真连接延迟测试
+- [x] [UI/UPDATE] 界面与交互细节迭代 :: 1. 顶部新增当前服务器文本按钮，随时切换/测速；2. 增加第二行多服务器书库差异提示词；3. 新增系统设置弹窗（查看当前登录账号、设置默认下载保存目录）；4. 默认下载保存路径设为程序同级 ./books；5. 彻底修复 EAPI 模式下下载直链解析问题
+- [x] [VIBE/SYNC] 全量交付功能 :: 1. 深度检测(--eapi)按钮与常规检测并存；2. 下载项支持取消下载、打开文件、打开所在文件夹、一键投递Kindle；3. 分页器支持首页、尾页动态显隐与页码输入直达；4. 下载完成即时同步刷新每日剩余额度；5. 设置界面支持配置Kindle邮件及授权码，并规范化展示“用户名: xxx”
+- [x] [CORE/DOWNLOAD] 下载记录持久化与额度拦截优化 :: 1. 下载记录双向写入本地存储，客户端重启后记录完整保留，支持在抽屉一键“清空记录”；2. 当额度为 0 或下载被服务器拦截时，屏幕中央弹出友好 Warning 提示窗口（3秒自动关闭或点“我知道了”关闭），下载任务卡片红色状态统一展示为“下载错误，额度用尽”
+- [x] [UI/BRANDING] 专属 LOGO 裁切替换、关于窗口与独立 i18n 多语言架构 :: 1. 精细裁切 LOGO.png 去除杂点生成 512x512 高清 appicon.png / Windows icon.ico 与导航栏主标，使用 Z-lib GUI.png 完美替换左上角副标；2. 设置图标右侧新增“关于”图标与弹窗；3. 架构独立 i18n 语言模块 (src/locales/zh-CN.ts, en-US.ts, i18n.ts)，支持中英即时切换与社区拓展
+- [x] [UI/ABOUT] 窗口标题同步 v0.3 与关于窗口文案交互全升级 :: 1. 原生窗体与 HTML Title 统一为 "Zlib GUI v0.3"；2. 关于窗口顶部加入大号居中 "Freedom is not FREE" 与 "Library must be liberated."；3. 致谢文案加粗并链接 Z-lib / Z-Library，底层核心链接 heartleo/zlib；4. LOGO、副标及版本号（带 hover 检查新版本）均直达 siknet/zlib-GUI 仓库；5. 底部加入加粗防骗警示：提示镜像站私自设收款渠道的风险
+- [x] [UI/I18N] 感叹标语优化与全界面深度国际化覆盖 :: 1. 标语修正为 Freedom is not free 与 Library must be liberated. 并移入主界面空状态与关于窗口居中大字号展示；2. 顶部统一展示“当前服务器：url”，域名用金黄色加粗高亮；3. 补齐首页过滤标签、语言下拉(响应式刷新)、下载/分页按钮、设置页/关于页/节点测试/代理/抽屉所有文案的英文 i18n 字典，彻底消除遗漏中文
+- [x] [UI/ABOUT] 关于页致谢文本结构优化 :: 致谢部分调整为以原逗号为界分为两行展示，第一行为客户端介绍，第二行清晰展示“感谢 Z-lib 和 Z-Library”，完整保留两处加粗超链接
+- [x] [FEATURE/AUTH] 简易注册账号指引与魔法邮箱一键复制 :: 1. 在“登录弹窗”底部与“偏好设置-当前登录账号”区域均增加【注册账号方法】按钮；2. 点击弹出专门的磨砂指引弹窗，分步梳理“操作方法”与“系统效果”；3. 提供官方魔法邮箱（blackbox@z-library.so / blackbox@zlib.se）卡片并支持点击一键复制到剪贴板；4. 完整覆盖中英文 i18n
+- [x] [RELEASE/DELIVERY] 正式发行版打包与开源源码包导出 :: 1. 成功编译生产版原生二进制文件 zlib-gui.exe（输出至 release/v0.3/ 目录及打包压缩包 release/zlib-gui-v0.3-windows-amd64.zip，体积压缩后仅 ~4.3MB）；2. 导出完整干净的开源源码归档目录 zlib-gui-source/ 及归档压缩包 zlib-gui-v0.3-source.zip（已排除 node_modules/dist/bin 等生成文件）；3. 编写标准详尽的 README.md，明确使用流程、注意事项、系统架构、构建指南以及核心代码 heartleo/zlib 的 MIT 开源许可证致谢
+
